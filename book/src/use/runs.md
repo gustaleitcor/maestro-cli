@@ -138,6 +138,31 @@ longer lists it. `maestro runs show <run>` still shows its lines: their
 arguments, machines, times and exit codes, the commit and image they ran,
 and when the run was deleted.
 
+## A run's record
+
+`maestro runs record <run>` prints, as JSON, everything Maestro keeps about
+a run. Keep it with your results, or cite it:
+
+```sh
+maestro runs record 31 > run-31.json
+```
+
+For the run, it holds the repository and its forge, the commit, the image
+and its ID, and the images the Dockerfile started from, with their digests.
+It also holds the version of Maestro that built it and the files you sent
+with `-c`, `-g` or `-f`, with their SHA-256. For each line, it holds:
+
+- the arguments, cores, memory, time and environment;
+- the machine;
+- when it was queued, assigned, started and finished;
+- its exit code and how many attempts it took;
+- the version of Maestro that started it;
+- each file it left, with the file's SHA-256.
+
+The record stays when the run is deleted, and when its build's image is
+removed. With it you can tell what a line ran and where. You can also check
+that a file you kept is the one the line wrote.
+
 ## How long a run is kept
 
 Maestro keeps every run until you delete it, unless your administrator set

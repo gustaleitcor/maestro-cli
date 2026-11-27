@@ -526,3 +526,18 @@ func TestRunsCancelLines(t *testing.T) {
 		t.Errorf("printed %q, %v", got, err)
 	}
 }
+
+// A record is the server's answer as it is, every field kept, indented.
+func TestRunsRecordKeepsEveryField(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		fmt.Fprint(w, `{"id":9,"commit":"abc","base_images":[{"image":"alpine"}],"line_detail":[]}`)
+	}))
+	defer srv.Close()
+	t.Setenv("MAESTRO_ORQ_URL", srv.URL)
+	maestroKey = "k"
+	t.Cleanup(func() { maestroKey = "" })
+	got, err := stdout(t, func() error { return runRunsRecord(background(), []string{"9"}) })
+	if err != nil || !strings.Contains(got, `"base_images": [`) || !strings.Contains(got, `"commit": "abc"`) {
+		t.Errorf("printed %q, %v", got, err)
+	}
+}

@@ -693,6 +693,7 @@ run=$(maestro run 12 -q) &amp;&amp; maestro runs show "$run" --watch
 <li><a href="#maestro-runs-keep">maestro runs keep</a>: Keep a run from expiring, or let it expire again</li>
 <li><a href="#maestro-runs-list">maestro runs list</a>: List your runs</li>
 <li><a href="#maestro-runs-logs">maestro runs logs</a>: Print what a line's container wrote to standard output and standard error</li>
+<li><a href="#maestro-runs-record">maestro runs record</a>: Print a run's record as JSON: what ran, from what, where and when</li>
 <li><a href="#maestro-runs-retry">maestro runs retry</a>: Run some of a run's lines again, in a new run of the same build</li>
 <li><a href="#maestro-runs-rm">maestro runs rm</a>: Delete the files kept from a finished run, keeping its record</li>
 <li><a href="#maestro-runs-sent">maestro runs sent</a>: Print a file you sent with maestro run or maestro build</li>
@@ -786,6 +787,25 @@ maestro runs logs 31 2 &gt;/dev/null    # only what it printed to standard error
 <p>Flags:</p>
 <pre><code class="language-text">  -f, --follow   wait for the line to start, and follow what it prints until it ends
       --tail n   only the last n lines of a line still running (default: all)
+</code></pre>
+<h2 id="maestro-runs-record"><a class="header" href="#maestro-runs-record">maestro runs record</a></h2>
+<p>Print a run's record as JSON: what ran, from what, where and when.</p>
+<pre><code class="language-text">maestro runs record &lt;run&gt; [flags]
+</code></pre>
+<p>Prints everything the server keeps of a run, as JSON, so that you can
+keep it beside your results or cite it. It holds the repository, the
+commit, the image and its ID, the images the Dockerfile started from with
+their digests, the version of Maestro that built it, and the files you sent
+with their SHA-256. For each line it holds the arguments, cores, memory,
+time, environment, machine, when it was queued, assigned, started and
+finished, its exit code, the version of Maestro that started it, and each
+file it left with its SHA-256.</p>
+<p>A deleted run still has its record, without its logs and files.</p>
+<p>Examples:</p>
+<pre><code class="language-sh">maestro runs record 31 &gt; run-31.json
+</code></pre>
+<p>Flags:</p>
+<pre><code class="language-text">
 </code></pre>
 <h2 id="maestro-runs-retry"><a class="header" href="#maestro-runs-retry">maestro runs retry</a></h2>
 <p>Run some of a run's lines again, in a new run of the same build.</p>

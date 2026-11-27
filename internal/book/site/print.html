@@ -1322,6 +1322,26 @@ The run itself stays as a record of what ran, even though <code>maestro runs</co
 longer lists it. <code>maestro runs show &lt;run&gt;</code> still shows its lines: their
 arguments, machines, times and exit codes, the commit and image they ran,
 and when the run was deleted.</p>
+<h2 id="a-runs-record"><a class="header" href="#a-runs-record">A run's record</a></h2>
+<p><code>maestro runs record &lt;run&gt;</code> prints, as JSON, everything Maestro keeps about
+a run. Keep it with your results, or cite it:</p>
+<pre><code class="language-sh">maestro runs record 31 &gt; run-31.json
+</code></pre>
+<p>For the run, it holds the repository and its forge, the commit, the image
+and its ID, and the images the Dockerfile started from, with their digests.
+It also holds the version of Maestro that built it and the files you sent
+with <code>-c</code>, <code>-g</code> or <code>-f</code>, with their SHA-256. For each line, it holds:</p>
+<ul>
+<li>the arguments, cores, memory, time and environment;</li>
+<li>the machine;</li>
+<li>when it was queued, assigned, started and finished;</li>
+<li>its exit code and how many attempts it took;</li>
+<li>the version of Maestro that started it;</li>
+<li>each file it left, with the file's SHA-256.</li>
+</ul>
+<p>The record stays when the run is deleted, and when its build's image is
+removed. With it you can tell what a line ran and where. You can also check
+that a file you kept is the one the line wrote.</p>
 <h2 id="how-long-a-run-is-kept"><a class="header" href="#how-long-a-run-is-kept">How long a run is kept</a></h2>
 <p>Maestro keeps every run until you delete it, unless your administrator set
 a number of days. <code>maestro settings</code> shows it as <code>runs kept</code>. With 30 days,
@@ -3290,6 +3310,7 @@ run=$(maestro run 12 -q) &amp;&amp; maestro runs show "$run" --watch
 <li><a href="reference/cli.html#maestro-runs-keep">maestro runs keep</a>: Keep a run from expiring, or let it expire again</li>
 <li><a href="reference/cli.html#maestro-runs-list">maestro runs list</a>: List your runs</li>
 <li><a href="reference/cli.html#maestro-runs-logs">maestro runs logs</a>: Print what a line's container wrote to standard output and standard error</li>
+<li><a href="reference/cli.html#maestro-runs-record">maestro runs record</a>: Print a run's record as JSON: what ran, from what, where and when</li>
 <li><a href="reference/cli.html#maestro-runs-retry">maestro runs retry</a>: Run some of a run's lines again, in a new run of the same build</li>
 <li><a href="reference/cli.html#maestro-runs-rm">maestro runs rm</a>: Delete the files kept from a finished run, keeping its record</li>
 <li><a href="reference/cli.html#maestro-runs-sent">maestro runs sent</a>: Print a file you sent with maestro run or maestro build</li>
@@ -3383,6 +3404,25 @@ maestro runs logs 31 2 &gt;/dev/null    # only what it printed to standard error
 <p>Flags:</p>
 <pre><code class="language-text">  -f, --follow   wait for the line to start, and follow what it prints until it ends
       --tail n   only the last n lines of a line still running (default: all)
+</code></pre>
+<h2 id="maestro-runs-record"><a class="header" href="#maestro-runs-record">maestro runs record</a></h2>
+<p>Print a run's record as JSON: what ran, from what, where and when.</p>
+<pre><code class="language-text">maestro runs record &lt;run&gt; [flags]
+</code></pre>
+<p>Prints everything the server keeps of a run, as JSON, so that you can
+keep it beside your results or cite it. It holds the repository, the
+commit, the image and its ID, the images the Dockerfile started from with
+their digests, the version of Maestro that built it, and the files you sent
+with their SHA-256. For each line it holds the arguments, cores, memory,
+time, environment, machine, when it was queued, assigned, started and
+finished, its exit code, the version of Maestro that started it, and each
+file it left with its SHA-256.</p>
+<p>A deleted run still has its record, without its logs and files.</p>
+<p>Examples:</p>
+<pre><code class="language-sh">maestro runs record 31 &gt; run-31.json
+</code></pre>
+<p>Flags:</p>
+<pre><code class="language-text">
 </code></pre>
 <h2 id="maestro-runs-retry"><a class="header" href="#maestro-runs-retry">maestro runs retry</a></h2>
 <p>Run some of a run's lines again, in a new run of the same build.</p>

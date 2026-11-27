@@ -402,6 +402,12 @@ func GetRun(ctx context.Context, maestroKey string, id int64) (*Run, error) {
 	return &run, nil
 }
 
+// RunRecord writes a run as the server answers it, every field it sends
+// whether or not Run has it: the run's record.
+func RunRecord(ctx context.Context, maestroKey string, id int64, w io.Writer) error {
+	return download(ctx, maestroKey, runPath(id), w)
+}
+
 func GetSettings(ctx context.Context, maestroKey string) (*Settings, error) {
 	var settings Settings
 	if err := doWithKey(ctx, maestroKey, http.MethodGet, "/api/settings", nil, http.StatusOK, &settings); err != nil {

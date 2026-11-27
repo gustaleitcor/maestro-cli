@@ -1,9 +1,11 @@
 package cmd
 
 import (
+	"bytes"
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -128,6 +130,25 @@ run already downloaded there.`,
 	RunE:              runRunsGet,
 }
 
+var runsRecordCmd = &cobra.Command{
+	Use:   "record <run>",
+	Short: "Print a run's record as JSON: what ran, from what, where and when",
+	Long: `Prints everything the server keeps of a run, as JSON, so that you can
+keep it beside your results or cite it. It holds the repository, the
+commit, the image and its ID, the images the Dockerfile started from with
+their digests, the version of Maestro that built it, and the files you sent
+with their SHA-256. For each line it holds the arguments, cores, memory,
+time, environment, machine, when it was queued, assigned, started and
+finished, its exit code, the version of Maestro that started it, and each
+file it left with its SHA-256.
+
+A deleted run still has its record, without its logs and files.`,
+	Example:           `  maestro runs record 31 > run-31.json`,
+	Args:              numberArgs(1, 1, "run"),
+	ValidArgsFunction: completeRuns,
+	RunE:              runRunsRecord,
+}
+
 var runsSentCmd = &cobra.Command{
 	Use:   "sent <run> <file>",
 	Short: "Print a file you sent with maestro run or maestro build",
@@ -233,7 +254,7 @@ func init() {
 	rootCmd.AddCommand(runsCmd)
 	addYesFlag(runsRmCmd)
 	runsKeepCmd.Flags().BoolVar(&runsKeepOff, "off", false, "let the run expire again")
-	runsCmd.AddCommand(runsListCmd, runsShowCmd, runsLogsCmd, runsGetCmd, runsSentCmd, runsCancelCmd, runsRetryCmd, runsKeepCmd, runsRmCmd)
+	runsCmd.AddCommand(runsListCmd, runsShowCmd, runsLogsCmd, runsGetCmd, runsRecordCmd, runsSentCmd, runsCancelCmd, runsRetryCmd, runsKeepCmd, runsRmCmd)
 }
 
 // addWatchFlags gives a command --watch and --interval, for whatever ends
@@ -638,6 +659,24 @@ func showArgs(args []string) string {
 		quoted[i] = a
 	}
 	return strings.Join(quoted, " ")
+}
+
+func runRunsRecord(cmd *cobra.Command, args []string) error {
+	id, err := parseID(args[0], "run")
+	if err != nil {
+		return err
+	}
+	var raw bytes.Buffer
+	if err := maestroapi.RunRecord(cmd.Context(), maestroKey, id, &raw); err != nil {
+		return err
+	}
+	var indented bytes.Buffer
+	if err := json.Indent(&indented, raw.Bytes(), "", "  "); err != nil {
+		return fmt.Errorf("the server's answer isn't JSON: %w", err)
+	}
+	indented.WriteByte('\n')
+	_, err = indented.WriteTo(os.Stdout)
+	return err
 }
 
 func runRunsSent(cmd *cobra.Command, args []string) error {
