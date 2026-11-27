@@ -86,7 +86,8 @@ loses everything orq wrote to the database after the copy was made:
   ended as `error`, with "the container disappeared from <machine>". Its
   container was removed after orq collected it, so orq can't collect it
   again.
-- A run deleted after the copy is listed again, without its files.
+- A run deleted after the copy is listed again, without its files, and
+  is no longer marked deleted.
 - A line that was waiting when the copy was made starts again, even if it
   ran after the copy.
 - Builds, machines, settings, groups and Maestro keys changed after the
@@ -107,9 +108,13 @@ run is kept" (`run_retention_days`) under Admin › Settings › Limits. It is
 volume for that.
 
 With a number of days set, the runner looks once an hour for runs whose
-last line ended more than that many days ago. It deletes each of them with
-its lines, the record of its files and its directory under
-`/maestro/data`, as `maestro runs rm` does, and its log names the run. Two
+last line ended more than that many days ago. For each one it deletes the
+record of its files and its directory under `/maestro/data`, as
+`maestro runs rm` does, and its log names the run. The run, its lines and
+its machines stay in the database, marked deleted, as its record: the
+commit and image, each line's arguments, cores, memory, machine, times, exit
+code and the version of orq that started it. A few hundred bytes a line,
+next to the files that went. Two
 kinds of run never expire:
 
 - A run with a line still waiting or running. Its days start when its last

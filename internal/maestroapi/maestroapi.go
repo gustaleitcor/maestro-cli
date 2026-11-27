@@ -157,6 +157,9 @@ type Run struct {
 	// server deletes it; zero when it doesn't.
 	Kept      bool      `json:"kept,omitempty"`
 	ExpiresAt time.Time `json:"expires_at,omitzero"`
+	// DeletedAt is when its files were deleted, leaving it as a record;
+	// zero while it isn't.
+	DeletedAt time.Time `json:"deleted_at,omitzero"`
 }
 
 // RunLine is one container of a run. Status is queued (in its user's

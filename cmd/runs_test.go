@@ -71,7 +71,7 @@ func TestWriteRunsListExpiring(t *testing.T) {
 
 	out.Reset()
 	writeRunShow(&out, &runs[1], false)
-	if !strings.Contains(out.String(), "Maestro deletes this run and its files on ") || !strings.Contains(out.String(), "`maestro runs keep 32`") {
+	if !strings.Contains(out.String(), "Maestro deletes the files of this run on ") || !strings.Contains(out.String(), "`maestro runs keep 32`") {
 		t.Errorf("run 32 doesn't say when it expires:\n%s", out.String())
 	}
 	out.Reset()
@@ -302,6 +302,12 @@ func TestWriteRunShow(t *testing.T) {
 	}}, false)
 	if !strings.Contains(out.String(), "Built by Maestro v1, lines started by v2.") {
 		t.Errorf("versions:\n%s", out.String())
+	}
+
+	out.Reset()
+	writeRunShow(&out, &maestroapi.Run{ID: 35, Status: "succeeded", DeletedAt: time.Date(2026, 11, 2, 15, 0, 0, 0, time.Local)}, false)
+	if !strings.Contains(out.String(), "Deleted on 2026-11-02 at 15:00, with its logs and files. This is its record.") {
+		t.Errorf("deleted:\n%s", out.String())
 	}
 
 	out.Reset()

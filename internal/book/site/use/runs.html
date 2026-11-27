@@ -192,7 +192,7 @@ maestro runs cancel 31          # stop it
 maestro runs cancel 31 --line 2 # stop only line 2
 maestro runs retry 31           # run its failed lines again
 maestro runs keep 31            # keep it from expiring
-maestro runs rm 31              # delete it and its files
+maestro runs rm 31              # delete its files, keep its record
 </code></pre>
 <h2 id="listing-your-runs"><a class="header" href="#listing-your-runs">Listing your runs</a></h2>
 <pre><code class="language-text">RUN  REPO                                BUILD  STATUS     LINES                CREATED
@@ -277,17 +277,20 @@ that is already over can't be cancelled, and the command says how it ended.
 A run whose lines you cancelled this way ends as its other lines do, so it
 can still end <code>succeeded</code>. On the Maestro page, a line's details have a
 "Cancel" button that does the same for that line.</p>
-<p><code>maestro runs rm &lt;run&gt;</code> deletes the run with all its logs and files. It asks
-first.</p>
+<p><code>maestro runs rm &lt;run&gt;</code> deletes the run's logs and files. It asks first.
+The run itself stays as a record of what ran, even though <code>maestro runs</code> no
+longer lists it. <code>maestro runs show &lt;run&gt;</code> still shows its lines: their
+arguments, machines, times and exit codes, the commit and image they ran,
+and when the run was deleted.</p>
 <h2 id="how-long-a-run-is-kept"><a class="header" href="#how-long-a-run-is-kept">How long a run is kept</a></h2>
 <p>Maestro keeps every run until you delete it, unless your administrator set
 a number of days. <code>maestro settings</code> shows it as <code>runs kept</code>. With 30 days,
-Maestro deletes a run 30 days after its last line ended, with all its logs
-and files, as <code>maestro runs rm</code> does. It looks for such runs once an hour.
+Maestro deletes a run's logs and files 30 days after its last line ended,
+as <code>maestro runs rm</code> does, and keeps its record. It looks for such runs once an hour.
 A run with a line still waiting or running doesn't expire.</p>
 <p>Once a run expires within a week, <code>maestro runs</code> shows when in its
 <code>EXPIRES</code> column. <code>maestro runs show</code> says when too, as in
-"Maestro deletes this run and its files on 2026-11-20 at 14:00. Keep it
+"Maestro deletes the files of this run on 2026-11-20 at 14:00. Keep it
 with <code>maestro runs keep 31</code>." The Maestro page shows it beside the run.</p>
 <pre><code class="language-sh">maestro runs keep 31        # Maestro never deletes run 31 for being old
 maestro runs keep 31 --off  # run 31 expires again
@@ -299,7 +302,7 @@ anyone's run, or let it go.</p>
 not the run it retries is still there. It doesn't need that run, because
 it has its own copy of each line and of the files you sent. Once the
 earlier run is deleted, <code>maestro runs show</code> still says which run the retry
-came from, but that run can't be opened.</p>
+came from, and shows that run's record without its files.</p>
 <h2 id="how-a-line-ends"><a class="header" href="#how-a-line-ends">How a line ends</a></h2>
 <div class="table-wrapper"><table><thead><tr><th>Status</th><th>What happened</th></tr></thead><tbody>
 <tr><td><code>succeeded</code></td><td>The program exited with 0.</td></tr>

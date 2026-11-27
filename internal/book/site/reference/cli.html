@@ -694,7 +694,7 @@ run=$(maestro run 12 -q) &amp;&amp; maestro runs show "$run" --watch
 <li><a href="#maestro-runs-list">maestro runs list</a>: List your runs</li>
 <li><a href="#maestro-runs-logs">maestro runs logs</a>: Print what a line's container wrote to standard output and standard error</li>
 <li><a href="#maestro-runs-retry">maestro runs retry</a>: Run some of a run's lines again, in a new run of the same build</li>
-<li><a href="#maestro-runs-rm">maestro runs rm</a>: Delete a finished run and the files kept from it</li>
+<li><a href="#maestro-runs-rm">maestro runs rm</a>: Delete the files kept from a finished run, keeping its record</li>
 <li><a href="#maestro-runs-sent">maestro runs sent</a>: Print a file you sent with maestro run or maestro build</li>
 <li><a href="#maestro-runs-show">maestro runs show</a>: Show each line of a run: where it ran, how it ended, what it kept</li>
 </ul>
@@ -813,7 +813,7 @@ maestro runs retry 31 --line 2 --watch
   -w, --watch               follow the new run until it is over, and exit with status 1 if it failed
 </code></pre>
 <h2 id="maestro-runs-rm"><a class="header" href="#maestro-runs-rm">maestro runs rm</a></h2>
-<p>Delete a finished run and the files kept from it.</p>
+<p>Delete the files kept from a finished run, keeping its record.</p>
 <pre><code class="language-text">maestro runs rm &lt;run&gt; [flags]
 </code></pre>
 <p>Also: <code>remove</code>.</p>

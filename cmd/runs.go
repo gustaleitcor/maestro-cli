@@ -196,7 +196,7 @@ With --off, it lets the run expire again and says when it will.`,
 var runsRmCmd = &cobra.Command{
 	Use:               "rm <run>",
 	Aliases:           []string{"remove"},
-	Short:             "Delete a finished run and the files kept from it",
+	Short:             "Delete the files kept from a finished run, keeping its record",
 	Args:              numberArgs(1, 1, "run"),
 	ValidArgsFunction: completeRuns,
 	RunE:              runRunsRm,
@@ -540,8 +540,11 @@ func writeRunShow(out io.Writer, run *maestroapi.Run, onlyFailed bool) error {
 	if versions := orqVersions(run); versions != "" {
 		fmt.Fprintln(out, dimStyle.Render(versions))
 	}
+	if !run.DeletedAt.IsZero() {
+		fmt.Fprintln(out, warnStyle.Render(fmt.Sprintf("Deleted on %s, with its logs and files. This is its record.", run.DeletedAt.Local().Format("2006-01-02 at 15:04"))))
+	}
 	if expiresWithin(*run, time.Now()) {
-		fmt.Fprintln(out, warnStyle.Render(fmt.Sprintf("Maestro deletes this run and its files on %s. Keep it with `maestro runs keep %d`.", run.ExpiresAt.Local().Format("2006-01-02 at 15:04"), run.ID)))
+		fmt.Fprintln(out, warnStyle.Render(fmt.Sprintf("Maestro deletes the files of this run on %s. Keep it with `maestro runs keep %d`.", run.ExpiresAt.Local().Format("2006-01-02 at 15:04"), run.ID)))
 	}
 	if run.OutputsLayout == "shared" {
 		fmt.Fprintln(out, dimStyle.Render("Every line's outputs go in one shared tree, so a later line overwrites a path an earlier one wrote."))
@@ -1044,7 +1047,7 @@ func runRunsRm(cmd *cobra.Command, args []string) error {
 	if err != nil {
 		return err
 	}
-	if ok, err := confirm(fmt.Sprintf("Delete run %d and the files kept from it?", id)); err != nil || !ok {
+	if ok, err := confirm(fmt.Sprintf("Delete the logs and files kept from run %d? Its record stays.", id)); err != nil || !ok {
 		if err == nil {
 			fmt.Println(dimStyle.Render(fmt.Sprintf("Kept run %d.", id)))
 		}
@@ -1053,6 +1056,6 @@ func runRunsRm(cmd *cobra.Command, args []string) error {
 	if err := maestroapi.DeleteRun(cmd.Context(), maestroKey, id); err != nil {
 		return err
 	}
-	fmt.Println(successStyle.Render(fmt.Sprintf("Deleted run %d and its files.", id)))
+	fmt.Println(successStyle.Render(fmt.Sprintf("Deleted the files of run %d. `maestro runs show %d` still shows what it ran.", id, id)))
 	return nil
 }

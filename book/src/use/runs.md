@@ -14,7 +14,7 @@ maestro runs cancel 31          # stop it
 maestro runs cancel 31 --line 2 # stop only line 2
 maestro runs retry 31           # run its failed lines again
 maestro runs keep 31            # keep it from expiring
-maestro runs rm 31              # delete it and its files
+maestro runs rm 31              # delete its files, keep its record
 ```
 
 ## Listing your runs
@@ -132,20 +132,23 @@ A run whose lines you cancelled this way ends as its other lines do, so it
 can still end `succeeded`. On the Maestro page, a line's details have a
 "Cancel" button that does the same for that line.
 
-`maestro runs rm <run>` deletes the run with all its logs and files. It asks
-first.
+`maestro runs rm <run>` deletes the run's logs and files. It asks first.
+The run itself stays as a record of what ran, even though `maestro runs` no
+longer lists it. `maestro runs show <run>` still shows its lines: their
+arguments, machines, times and exit codes, the commit and image they ran,
+and when the run was deleted.
 
 ## How long a run is kept
 
 Maestro keeps every run until you delete it, unless your administrator set
 a number of days. `maestro settings` shows it as `runs kept`. With 30 days,
-Maestro deletes a run 30 days after its last line ended, with all its logs
-and files, as `maestro runs rm` does. It looks for such runs once an hour.
+Maestro deletes a run's logs and files 30 days after its last line ended,
+as `maestro runs rm` does, and keeps its record. It looks for such runs once an hour.
 A run with a line still waiting or running doesn't expire.
 
 Once a run expires within a week, `maestro runs` shows when in its
 `EXPIRES` column. `maestro runs show` says when too, as in
-"Maestro deletes this run and its files on 2026-11-20 at 14:00. Keep it
+"Maestro deletes the files of this run on 2026-11-20 at 14:00. Keep it
 with `maestro runs keep 31`." The Maestro page shows it beside the run.
 
 ```sh
@@ -161,7 +164,7 @@ A run that `maestro runs retry` made expires on its own days, whether or
 not the run it retries is still there. It doesn't need that run, because
 it has its own copy of each line and of the files you sent. Once the
 earlier run is deleted, `maestro runs show` still says which run the retry
-came from, but that run can't be opened.
+came from, and shows that run's record without its files.
 
 ## How a line ends
 
