@@ -57,6 +57,12 @@ Removing an image keeps the build's record, its runs and their files. To run
 that commit again, build it again. `maestro builds rm <build>` removes an
 image by hand to make room.
 
+The record also keeps the images the Dockerfile named in its `FROM` lines
+and in `COPY --from=<image>`, with the digests each had when the build ran.
+With the commit, they say what the image was made from, in a few hundred
+bytes, after the image is gone. A run's page shows them, and `GET /builds`
+lists them under `base_images`.
+
 ## Images on the machines
 
 An image is built on the server. The first time one of its lines is given to

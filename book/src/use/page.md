@@ -52,6 +52,8 @@ line's container ran with:
 - the files kept from it
 - the name of its container, its image and the commit the image was built
   from
+- the images the Dockerfile started from, with their digests, which stay
+  after the build's image is removed
 - when it was queued, assigned, started and finished, and how long
   it waited and ran
 
