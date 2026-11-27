@@ -54,6 +54,11 @@ maestro export --since 30d -o month.csv
 without `--until` it ends now. Administrators export everyone's lines with
 `--all`.
 
+With `--steps`, an administrator exports the scheduler's steps instead of
+the lines: when each one ran, how many lines were waiting, and how long it
+took to decide. [Comparing policies offline](../admin/sim.md#how-long-the-scheduler-takes-to-decide)
+says how to read them.
+
 `-o` writes the file only after the export succeeded, so a failed export
 leaves no partial file behind.
 

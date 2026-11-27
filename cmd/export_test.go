@@ -33,6 +33,30 @@ func TestExportWritesWhatTheServerSends(t *testing.T) {
 	}
 }
 
+func TestExportSteps(t *testing.T) {
+	var asked string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		asked = r.URL.RequestURI()
+		fmt.Fprint(w, "at,queued\n")
+	}))
+	defer srv.Close()
+	t.Setenv("MAESTRO_ORQ_URL", srv.URL)
+
+	file := filepath.Join(t.TempDir(), "steps.csv")
+	exportSince, exportSteps, exportOut = "2026-11-01", true, file
+	t.Cleanup(func() { exportSince, exportSteps, exportAll, exportOut = "", false, false, "" })
+	if err := exportCmd.RunE(background(), nil); err != nil {
+		t.Fatal(err)
+	}
+	if asked != "/api/scheduler/steps?since=2026-11-01" {
+		t.Errorf("asked %q", asked)
+	}
+	exportAll = true
+	if err := exportCmd.RunE(background(), nil); err == nil {
+		t.Error("--steps with --all")
+	}
+}
+
 // An export that failed leaves no file behind to be taken for one.
 func TestExportThatFailsLeavesNoFile(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

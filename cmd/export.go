@@ -16,6 +16,7 @@ var (
 	exportUntil string
 	exportAll   bool
 	exportOut   string
+	exportSteps bool
 )
 
 var exportCmd = &cobra.Command{
@@ -29,10 +30,17 @@ assigned. An administrator can measure it with orq's ` + "`sim evaluate`" + `,
 as for a simulation: waits, slowdowns, utilization, fairness and the
 objective Z.
 
-Administrators can export everyone's lines with --all.`,
+Administrators can export everyone's lines with --all.
+
+With --steps, an administrator exports instead the scheduler's steps that
+had lines waiting, which the server keeps 30 days: when each ran, how many
+lines were queued and assigned, how many machines there were, how many lines
+it moved, and how long it took, in microseconds, to decide and in all.
+orq's ` + "`sim steps`" + ` sums them up.`,
 	Example: `  maestro export --since 2026-11-01 --until 2026-11-08 > lines.csv
   maestro export --since 2026-11-01 --all -o lines.csv
-  maestro export --since 30d -o month.csv`,
+  maestro export --since 30d -o month.csv
+  maestro export --steps --since 7d -o steps.csv`,
 	Args:              cobra.NoArgs,
 	ValidArgsFunction: cobra.NoFileCompletions,
 	RunE: func(cmd *cobra.Command, args []string) error {
@@ -41,7 +49,13 @@ Administrators can export everyone's lines with --all.`,
 		if since == "" {
 			since = now.AddDate(0, 0, -7).Format(time.DateOnly)
 		}
+		if exportSteps && exportAll {
+			return fmt.Errorf("--steps are everyone's already; leave out --all")
+		}
 		export := func(f *os.File) error {
+			if exportSteps {
+				return maestroapi.ExportSteps(cmd.Context(), maestroKey, since, until, f)
+			}
 			return maestroapi.ExportLines(cmd.Context(), maestroKey, since, until, exportAll, f)
 		}
 		if exportOut == "" || exportOut == "-" {
@@ -51,7 +65,11 @@ Administrators can export everyone's lines with --all.`,
 		if err := save(exportOut, export); err != nil {
 			return err
 		}
-		fmt.Fprintf(os.Stderr, "%s the lines into %s\n", successStyle.Render("Exported"), exportOut)
+		what := "the lines"
+		if exportSteps {
+			what = "the scheduler's steps"
+		}
+		fmt.Fprintf(os.Stderr, "%s %s into %s\n", successStyle.Render("Exported"), what, exportOut)
 		return nil
 	},
 }
@@ -61,6 +79,7 @@ func init() {
 	exportCmd.Flags().StringVar(&exportUntil, "until", "", "end before this `time`, given the same ways (default: now)")
 	exportCmd.Flags().BoolVar(&exportAll, "all", false, "everyone's lines (administrators only)")
 	exportCmd.Flags().StringVarP(&exportOut, "output", "o", "", "the `file` to write (default: standard output)")
+	exportCmd.Flags().BoolVar(&exportSteps, "steps", false, "the scheduler's steps and how long each took, in place of the lines (administrators only)")
 	rootCmd.AddCommand(exportCmd)
 }
 

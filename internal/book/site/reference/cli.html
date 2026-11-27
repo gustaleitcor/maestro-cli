@@ -428,15 +428,22 @@ assigned. An administrator can measure it with orq's <code>sim evaluate</code>,
 as for a simulation: waits, slowdowns, utilization, fairness and the
 objective Z.</p>
 <p>Administrators can export everyone's lines with --all.</p>
+<p>With --steps, an administrator exports instead the scheduler's steps that
+had lines waiting, which the server keeps 30 days: when each ran, how many
+lines were queued and assigned, how many machines there were, how many lines
+it moved, and how long it took, in microseconds, to decide and in all.
+orq's <code>sim steps</code> sums them up.</p>
 <p>Examples:</p>
 <pre><code class="language-sh">maestro export --since 2026-11-01 --until 2026-11-08 &gt; lines.csv
 maestro export --since 2026-11-01 --all -o lines.csv
 maestro export --since 30d -o month.csv
+maestro export --steps --since 7d -o steps.csv
 </code></pre>
 <p>Flags:</p>
 <pre><code class="language-text">      --all           everyone's lines (administrators only)
   -o, --output file   the file to write (default: standard output)
       --since time    start at this time: a day (2026-11-01), an RFC 3339 time, or an age such as 12h, 7d or 2w (default: a week ago)
+      --steps         the scheduler's steps and how long each took, in place of the lines (administrators only)
       --until time    end before this time, given the same ways (default: now)
 </code></pre>
 <h2 id="maestro-forges"><a class="header" href="#maestro-forges">maestro forges</a></h2>

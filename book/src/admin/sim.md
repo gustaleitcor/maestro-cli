@@ -114,6 +114,33 @@ queued              12677.507  12269.348     -408.159
 It takes the same flags as `sim evaluate`. Times are in seconds. The
 utilizations, Φ_J and Φ_O are fractions between 0 and 1.
 
+## How long the scheduler takes to decide
+
+orq times each scheduler step that had lines waiting. It measures how long
+the scheduler took to decide, and how long the whole step took, reading
+the database and writing what moved included. It keeps each step for 30
+days. An administrator exports them with `maestro export --steps`, and
+`sim steps` sums them up, overall and by how many lines were waiting:
+
+```sh
+maestro export --steps --since 7d -o steps.csv
+go run ./cmd/sim steps < steps.csv
+```
+
+```text
+WAITING         STEPS    MEAN (us)     P50 (us)     P99 (us)     MAX (us)
+all              2731          8.8          7.0         77.0        196.0
+up to 10          679          3.7          2.0         19.0        156.0
+up to 20          334          4.6          3.0         42.0         79.0
+...
+```
+
+`sim run -steps steps.csv` and `sim replay -steps steps.csv` write the
+same file for a simulation. They time the scheduler itself by the wall
+clock, so `total_us` is 0 there, and the times depend on the computer the
+simulation runs on. With `-report`, the sums are printed to standard error
+as well.
+
 ## Running every combination
 
 `sim grid` runs one workload under many settings and writes a CSV with one

@@ -100,3 +100,13 @@ func ExportLines(ctx context.Context, maestroKey, since, until string, all bool,
 	}
 	return download(ctx, maestroKey, "/api/lines/export?"+query.Encode(), w)
 }
+
+// ExportSteps writes the CSV of the scheduler's steps over a period, with
+// how long each took: for administrators.
+func ExportSteps(ctx context.Context, maestroKey, since, until string, w io.Writer) error {
+	query := url.Values{"since": {since}}
+	if until != "" {
+		query.Set("until", until)
+	}
+	return download(ctx, maestroKey, "/api/scheduler/steps?"+query.Encode(), w)
+}

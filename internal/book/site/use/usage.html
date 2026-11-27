@@ -218,6 +218,10 @@ maestro export --since 30d -o month.csv
 <code>12h</code>, <code>7d</code> or <code>2w</code>. Without <code>--since</code> the export starts a week ago, and
 without <code>--until</code> it ends now. Administrators export everyone's lines with
 <code>--all</code>.</p>
+<p>With <code>--steps</code>, an administrator exports the scheduler's steps instead of
+the lines: when each one ran, how many lines were waiting, and how long it
+took to decide. <a href="../admin/sim.html#how-long-the-scheduler-takes-to-decide">Comparing policies offline</a>
+says how to read them.</p>
 <p><code>-o</code> writes the file only after the export succeeded, so a failed export
 leaves no partial file behind.</p>
 <p>The export answers the question of how well the queue served you. The Usage
