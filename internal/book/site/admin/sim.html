@@ -236,6 +236,7 @@ simulation leaves out.</p>
 <li>the utilization of cores and of memory</li>
 <li>Jain's index of the users' slowdowns</li>
 <li>the objective Z = F + λ_J·Φ_J + λ_O·Φ_O</li>
+<li>for an export, how much the run time of repeated tasks varied</li>
 </ul>
 <p>An export from before the three queues has a <code>staged</code> column, which
 <code>sim evaluate</code> skips. Its lines' time queued then runs to when they were
@@ -249,6 +250,19 @@ assigned.</p>
 </div>
 <p><code>-lambda-j</code> and <code>-lambda-o</code> say how much time one whole unit of Φ_J and of
 Φ_O is worth.</p>
+<p>For an export, <code>sim evaluate</code> also reports how much the run time of the
+same task varied when it ran more than once. Lines with the same <code>task</code>
+count as the same task. For each task that succeeded at least twice, it
+takes the coefficient of variation: the standard deviation of the run times
+over their mean. Then it reports the mean and median of those values. It
+does the same for the lines of each policy set, so that a week with a
+safety margin can be compared with a week without one:</p>
+<pre><code class="language-text">CV (repeated)    0.042 mean, 0.031 median, over 18 task(s) that ran 96 line(s)
+  policy set 3   0.067 mean, 0.054 median, over 9 task(s)
+  policy set 4   0.018 mean, 0.012 median, over 9 task(s)
+</code></pre>
+<p>A simulation has no tasks, since a line runs for exactly as long as its
+workload says.</p>
 <p>The Usage page on the Maestro page measures a real period the same way,
 under "Lines over a period". It uses what the machines have for lines at
 the moment you ask.</p>

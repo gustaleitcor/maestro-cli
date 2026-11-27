@@ -210,7 +210,9 @@ goes next, with older usage counting less. This is the <code>decay</code> measur
 queued over a period. A row has the line's run and number, its cores and
 memory, the machine it ran on, its status, and the times it was submitted,
 assigned, started and finished. It also records the scheduler settings the
-line was assigned under and the group you were in then.</p>
+line was assigned under and the group you were in then. Its <code>task</code> is the
+same for every line that ran the same build with the same arguments, cores
+and memory, whichever run it was in, so repeated tasks can be told apart.</p>
 <pre><code class="language-sh">maestro export --since 2026-11-01 --until 2026-11-08 &gt; lines.csv
 maestro export --since 30d -o month.csv
 </code></pre>

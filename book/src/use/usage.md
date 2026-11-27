@@ -42,7 +42,9 @@ goes next, with older usage counting less. This is the `decay` measure in
 queued over a period. A row has the line's run and number, its cores and
 memory, the machine it ran on, its status, and the times it was submitted,
 assigned, started and finished. It also records the scheduler settings the
-line was assigned under and the group you were in then.
+line was assigned under and the group you were in then. Its `task` is the
+same for every line that ran the same build with the same arguments, cores
+and memory, whichever run it was in, so repeated tasks can be told apart.
 
 ```sh
 maestro export --since 2026-11-01 --until 2026-11-08 > lines.csv

@@ -25,8 +25,9 @@ var exportCmd = &cobra.Command{
 	Long: `Writes a row for each line of the runs queued over a period: its run and
 line, whose it is, its cores and memory, the machine it ran on, its status,
 the scheduler settings it was assigned under, when it was submitted,
-assigned, started and finished, and the group its user was in when it was
-assigned. An administrator can measure it with orq's ` + "`sim evaluate`" + `,
+assigned, started and finished, the group its user was in when it was
+assigned, and its task. Lines with the same task ran the same build with the
+same arguments, cores and memory. An administrator can measure it with orq's ` + "`sim evaluate`" + `,
 as for a simulation: waits, slowdowns, utilization, fairness and the
 objective Z.
 
