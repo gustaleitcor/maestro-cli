@@ -196,8 +196,13 @@ them.</p>
 <pre><code class="language-sh">git clone --recurse-submodules https://github.com/gustaleitcor/maestro
 cd maestro
 cp .env.example .env   # the identity provider, MACHINE_SECRET, REDIS_URL
-podman compose up --build -d
+ORQ_VERSION=$(git -C maestro-orq describe --always --dirty) podman compose up --build -d
 </code></pre>
+<p><code>ORQ_VERSION</code> is the version of orq that each build and line records. A
+build records the orq that ran its generator, whose Python is inside orq,
+and a line records the orq whose scheduler gave it its machine. Without
+<code>ORQ_VERSION</code> they record <code>dev</code>. <code>GET /api/healthz</code> answers with the version
+that runs.</p>
 <p>The <code>orq</code> service stays up as the server. The <code>view</code> service builds
 <code>maestro-view/dist</code> and then exits. The reverse proxy serves that directory
 itself, with no container in between.</p>
@@ -232,7 +237,7 @@ loginctl show-user &lt;user&gt; --property=Linger   # Linger=yes
 <p>Pull, then build again. Compose replaces a container that already exists
 only when you pass <code>--force-recreate</code>:</p>
 <pre><code class="language-sh">git pull --recurse-submodules
-podman compose up --build -d --force-recreate orq view
+ORQ_VERSION=$(git -C maestro-orq describe --always --dirty) podman compose up --build -d --force-recreate orq view
 </code></pre>
 <p>orq keeps everything about runs in its database, so you can restart it in
 the middle of a run. <a href="retention.html">What orq keeps</a> describes what happens

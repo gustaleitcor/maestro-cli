@@ -492,6 +492,26 @@ func runLineCounts(run *maestroapi.Run) map[string]int {
 	return counts
 }
 
+// orqVersions says which versions of the server made a run's build and
+// started its lines, or "" when it kept none.
+func orqVersions(run *maestroapi.Run) string {
+	var lines []string
+	for _, l := range run.Detail {
+		if l.OrqVersion != "" && !slices.Contains(lines, l.OrqVersion) {
+			lines = append(lines, l.OrqVersion)
+		}
+	}
+	switch {
+	case run.OrqVersion == "" && len(lines) == 0:
+		return ""
+	case len(lines) == 0:
+		return fmt.Sprintf("Built by Maestro %s.", run.OrqVersion)
+	case run.OrqVersion == "":
+		return fmt.Sprintf("Lines started by Maestro %s.", strings.Join(lines, ", "))
+	}
+	return fmt.Sprintf("Built by Maestro %s, lines started by %s.", run.OrqVersion, strings.Join(lines, ", "))
+}
+
 // failedStatus is how a line ended that didn't succeed.
 func failedStatus(status string) bool {
 	return status == "failed" || status == "error" || status == "cancelled"
@@ -516,6 +536,9 @@ func writeRunShow(out io.Writer, run *maestroapi.Run, onlyFailed bool) error {
 				fmt.Fprintln(out, dimStyle.Render(fmt.Sprintf("  %s  sha256 %s", f.Name, f.SHA256)))
 			}
 		}
+	}
+	if versions := orqVersions(run); versions != "" {
+		fmt.Fprintln(out, dimStyle.Render(versions))
 	}
 	if expiresWithin(*run, time.Now()) {
 		fmt.Fprintln(out, warnStyle.Render(fmt.Sprintf("Maestro deletes this run and its files on %s. Keep it with `maestro runs keep %d`.", run.ExpiresAt.Local().Format("2006-01-02 at 15:04"), run.ID)))

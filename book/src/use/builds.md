@@ -63,6 +63,12 @@ With the commit, they say what the image was made from, in a few hundred
 bytes, after the image is gone. A run's page shows them, and `GET /builds`
 lists them under `base_images`.
 
+It keeps the version of Maestro's server that made the build, too, since
+the generator runs on a Python inside the server, and that Python can change
+from one version to the next. Each line keeps the version that gave it its
+machine and started it. `maestro runs show` and a line's details on the page
+show both.
+
 ## Images on the machines
 
 An image is built on the server. The first time one of its lines is given to

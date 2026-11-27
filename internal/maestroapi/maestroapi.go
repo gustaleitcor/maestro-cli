@@ -150,6 +150,9 @@ type Run struct {
 
 	// RetryOf is the run whose lines it runs again; 0 for a run of its own.
 	RetryOf int64 `json:"retry_of,omitempty"`
+	// OrqVersion is the version of the server that made its build and ran
+	// its generator; empty for a build from before it was kept.
+	OrqVersion string `json:"orq_version,omitempty"`
 	// Kept is whether it was kept from expiring, and ExpiresAt when the
 	// server deletes it; zero when it doesn't.
 	Kept      bool      `json:"kept,omitempty"`
@@ -171,6 +174,9 @@ type RunLine struct {
 	Error      string    `json:"error"`
 	StartedAt  time.Time `json:"started_at"`
 	FinishedAt time.Time `json:"finished_at"`
+	// OrqVersion is the version of the server that assigned and started
+	// it; empty before then, or from a server from before.
+	OrqVersion string `json:"orq_version,omitempty"`
 	// Time is the most seconds it may run: its time in maestro.toml, or
 	// the server's limit. 0 is no limit, and nil a server from before
 	// lines had a time.

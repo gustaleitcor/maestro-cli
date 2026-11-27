@@ -295,6 +295,15 @@ func TestWriteRunShow(t *testing.T) {
 		t.Errorf("sent files:\n%s", got)
 	}
 
+	// The versions of the server that built it and started its lines.
+	out.Reset()
+	writeRunShow(&out, &maestroapi.Run{ID: 34, Status: "running", OrqVersion: "v1", Detail: []maestroapi.RunLine{
+		{Line: 1, Status: "running", OrqVersion: "v2"}, {Line: 2, Status: "running", OrqVersion: "v2"}, {Line: 3, Status: "queued"},
+	}}, false)
+	if !strings.Contains(out.String(), "Built by Maestro v1, lines started by v2.") {
+		t.Errorf("versions:\n%s", out.String())
+	}
+
 	out.Reset()
 	writeRunShow(&out, &maestroapi.Run{ID: 5, Status: "queued"}, false)
 	if !strings.Contains(out.String(), "on any machine") {

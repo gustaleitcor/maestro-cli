@@ -19,8 +19,14 @@ them.
 git clone --recurse-submodules https://github.com/gustaleitcor/maestro
 cd maestro
 cp .env.example .env   # the identity provider, MACHINE_SECRET, REDIS_URL
-podman compose up --build -d
+ORQ_VERSION=$(git -C maestro-orq describe --always --dirty) podman compose up --build -d
 ```
+
+`ORQ_VERSION` is the version of orq that each build and line records. A
+build records the orq that ran its generator, whose Python is inside orq,
+and a line records the orq whose scheduler gave it its machine. Without
+`ORQ_VERSION` they record `dev`. `GET /api/healthz` answers with the version
+that runs.
 
 The `orq` service stays up as the server. The `view` service builds
 `maestro-view/dist` and then exits. The reverse proxy serves that directory
@@ -67,7 +73,7 @@ only when you pass `--force-recreate`:
 
 ```sh
 git pull --recurse-submodules
-podman compose up --build -d --force-recreate orq view
+ORQ_VERSION=$(git -C maestro-orq describe --always --dirty) podman compose up --build -d --force-recreate orq view
 ```
 
 orq keeps everything about runs in its database, so you can restart it in
