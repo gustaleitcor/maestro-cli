@@ -3,6 +3,7 @@ package cmd
 import (
 	"bytes"
 	"context"
+	"crypto/sha256"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -418,6 +419,39 @@ func TestRunsGetShared(t *testing.T) {
 	}
 	if summaries != 1 {
 		t.Errorf("summary.txt downloaded %d times, want once", summaries)
+	}
+}
+
+// Each file of a line that ended is checked against the digest the server
+// took, and one that differs fails the download.
+func TestRunsGetChecksDigests(t *testing.T) {
+	good := fmt.Sprintf("%x", sha256.Sum256([]byte("content of /api/runs/8/lines/1/files/out.txt")))
+	digest := good
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch {
+		case r.URL.Path == "/api/runs/8":
+			fmt.Fprintf(w, `{"id": 8, "status": "succeeded", "line_detail": [
+				{"line": 1, "status": "succeeded", "logs": [], "files": [{"path": "out.txt", "sha256": %q}]}]}`, digest)
+		case strings.Contains(r.URL.Path, "/files/"):
+			fmt.Fprint(w, "content of "+r.URL.Path)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer srv.Close()
+	t.Setenv("MAESTRO_ORQ_URL", srv.URL)
+	maestroKey = "k"
+	t.Cleanup(func() { maestroKey = "" })
+	runsGetForce = true
+	t.Cleanup(func() { runsGetForce = false })
+
+	dir := t.TempDir()
+	if err := runRunsGet(background(), []string{"8", dir}); err != nil {
+		t.Fatalf("a file as the server took it: %v", err)
+	}
+	digest = strings.Repeat("0", 64)
+	if err := runRunsGet(background(), []string{"8", dir}); err == nil || !strings.Contains(err.Error(), "isn't what line 1 wrote") {
+		t.Errorf("a file that differs: %v", err)
 	}
 }
 

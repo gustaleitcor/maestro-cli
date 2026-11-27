@@ -2,6 +2,8 @@ package cmd
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"io"
@@ -827,7 +829,7 @@ func runRunsGet(cmd *cobra.Command, args []string) error {
 	// each file is downloaded once, into shared/.
 	shared := run.OutputsLayout == "shared"
 	seen := map[string]bool{}
-	count := 0
+	count, checked := 0, 0
 	for _, l := range lines {
 		lineDir := filepath.Join(runDir, strconv.FormatInt(l.Line, 10))
 		filesDir := lineDir
@@ -844,10 +846,21 @@ func runRunsGet(cmd *cobra.Command, args []string) error {
 			if rel, err := filepath.Rel(filesDir, target); err != nil || strings.HasPrefix(rel, "..") {
 				return fmt.Errorf("won't write %q, which is outside %s", file.Path, filesDir)
 			}
+			// A line still going may copy its outputs again meanwhile, and a
+			// shared file is the last line's to write it: only the file of a
+			// line that ended is checked against the digest the server took.
+			check := file.SHA256 != "" && !l.Active && !shared
+			sum := sha256.New()
 			if err := save(target, func(f *os.File) error {
-				return maestroapi.DownloadRunFile(cmd.Context(), maestroKey, run.ID, l.Line, file.Path, f)
+				return maestroapi.DownloadRunFile(cmd.Context(), maestroKey, run.ID, l.Line, file.Path, io.MultiWriter(f, sum))
 			}); err != nil {
 				return err
+			}
+			if got := hex.EncodeToString(sum.Sum(nil)); check && got != file.SHA256 {
+				return fmt.Errorf("%s isn't what line %d wrote: its SHA-256 is %s, and the server took %s when it copied it out", target, l.Line, got, file.SHA256)
+			}
+			if check {
+				checked++
 			}
 			count++
 			progress.step()
@@ -864,6 +877,9 @@ func runRunsGet(cmd *cobra.Command, args []string) error {
 	}
 	progress.done()
 	fmt.Printf("%s %d file(s) and the logs into %s\n", successStyle.Render("Downloaded"), count, runDir)
+	if checked > 0 {
+		fmt.Println(dimStyle.Render(fmt.Sprintf("%d of them checked against the SHA-256 the server took when it copied them out.", checked)))
+	}
 	if run.Status == "queued" || run.Status == "running" {
 		fmt.Println(dimStyle.Render("The run isn't over yet. Lines that haven't ended have nothing to download."))
 	}

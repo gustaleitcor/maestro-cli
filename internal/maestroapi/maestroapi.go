@@ -202,6 +202,9 @@ type RunFile struct {
 	Path    string `json:"path"`
 	Size    int64  `json:"size"`
 	Missing bool   `json:"missing"`
+	// SHA256 is its digest when the server copied it out of its container;
+	// empty for a file kept before, or from a server from before.
+	SHA256 string `json:"sha256,omitempty"`
 }
 
 // Settings are maestro-orq's server-wide settings. Scheduler is nil from

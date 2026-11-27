@@ -1417,6 +1417,18 @@ symbolic links, devices and similar entries are skipped.</p>
 the outputs of every line go into one tree for the run, under <code>shared/</code>.
 When two lines write the same path, the one Maestro collects last overwrites
 the other.</p>
+<h2 id="checking-a-file-against-what-the-line-wrote"><a class="header" href="#checking-a-file-against-what-the-line-wrote">Checking a file against what the line wrote</a></h2>
+<p>As Maestro copies each output out of the container, it takes the file's
+SHA-256 and keeps it with the run. <code>maestro runs get</code> checks each file of a
+line that ended against that digest, and stops with an error if one
+differs. A zip from the Maestro page has a <code>SHA256SUMS</code> file at its root
+that lists the digest of each file, so you can check it yourself:</p>
+<pre><code class="language-sh">cd 31 &amp;&amp; sha256sum -c SHA256SUMS
+</code></pre>
+<p>The digest stays when the run is deleted, so it can still tell you, after
+the files are gone, whether a copy you kept is the one the line wrote. A
+shared output has the digest of the copy collected last. Files kept before
+Maestro took digests have none.</p>
 <h2 id="how-much-is-kept"><a class="header" href="#how-much-is-kept">How much is kept</a></h2>
 <p>Maestro keeps up to 1 GB of logs and outputs for each line, unless your
 administrator set another limit with <code>RUN_OUTPUT_MAX_MB</code>. It drops what goes
