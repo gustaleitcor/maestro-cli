@@ -42,7 +42,18 @@ only the three files above.
 ## How Maestro records it
 
 The lines of such a build or run don't come from the commit alone, so
-`maestro builds` and `maestro runs show` say which files you sent.
+Maestro keeps the files you sent along with the commit. `maestro builds` and
+`maestro runs show` say which files you sent, and `maestro runs show` gives
+the SHA-256 of each. `maestro runs sent` prints one back, as the server got
+it:
+
+```sh
+maestro runs sent 31 maestro.toml
+maestro runs sent 31 genvrs.py > genvrs.py
+```
+
+A run's own files come first, and then those of its build. For a file sent
+before Maestro kept what was sent, only the name is known.
 
 What you send is checked the way a build checks the repository's files, and
 an invalid file fails the build or refuses the run. A file can be at most

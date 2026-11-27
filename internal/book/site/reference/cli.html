@@ -695,6 +695,7 @@ run=$(maestro run 12 -q) &amp;&amp; maestro runs show "$run" --watch
 <li><a href="#maestro-runs-logs">maestro runs logs</a>: Print what a line's container wrote to standard output and standard error</li>
 <li><a href="#maestro-runs-retry">maestro runs retry</a>: Run some of a run's lines again, in a new run of the same build</li>
 <li><a href="#maestro-runs-rm">maestro runs rm</a>: Delete a finished run and the files kept from it</li>
+<li><a href="#maestro-runs-sent">maestro runs sent</a>: Print a file you sent with maestro run or maestro build</li>
 <li><a href="#maestro-runs-show">maestro runs show</a>: Show each line of a run: where it ran, how it ended, what it kept</li>
 </ul>
 <h2 id="maestro-runs-cancel"><a class="header" href="#maestro-runs-cancel">maestro runs cancel</a></h2>
@@ -818,6 +819,22 @@ maestro runs retry 31 --line 2 --watch
 <p>Also: <code>remove</code>.</p>
 <p>Flags:</p>
 <pre><code class="language-text">  -y, --yes    don't ask first
+</code></pre>
+<h2 id="maestro-runs-sent"><a class="header" href="#maestro-runs-sent">maestro runs sent</a></h2>
+<p>Print a file you sent with maestro run or maestro build.</p>
+<pre><code class="language-text">maestro runs sent &lt;run&gt; &lt;file&gt; [flags]
+</code></pre>
+<p>Prints a file sent from your computer that a run's lines came from:
+maestro.toml, the generator or the Dockerfile, sent with -c, -g or -f. The
+run's own comes first, and then its build's. Name the file as the repository
+would: maestro.toml, the generator's name, or Dockerfile. maestro runs show
+lists what a run was sent, with the SHA-256 of each.</p>
+<p>Examples:</p>
+<pre><code class="language-sh">maestro runs sent 31 maestro.toml
+maestro runs sent 31 genvrs.py &gt; genvrs.py
+</code></pre>
+<p>Flags:</p>
+<pre><code class="language-text">
 </code></pre>
 <h2 id="maestro-runs-show"><a class="header" href="#maestro-runs-show">maestro runs show</a></h2>
 <p>Show each line of a run: where it ran, how it ended, what it kept.</p>

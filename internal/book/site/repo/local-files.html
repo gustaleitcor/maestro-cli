@@ -210,7 +210,15 @@ the image is built with them. Use it when the Dockerfile changes.</p>
 only the three files above.</p>
 <h2 id="how-maestro-records-it"><a class="header" href="#how-maestro-records-it">How Maestro records it</a></h2>
 <p>The lines of such a build or run don't come from the commit alone, so
-<code>maestro builds</code> and <code>maestro runs show</code> say which files you sent.</p>
+Maestro keeps the files you sent along with the commit. <code>maestro builds</code> and
+<code>maestro runs show</code> say which files you sent, and <code>maestro runs show</code> gives
+the SHA-256 of each. <code>maestro runs sent</code> prints one back, as the server got
+it:</p>
+<pre><code class="language-sh">maestro runs sent 31 maestro.toml
+maestro runs sent 31 genvrs.py &gt; genvrs.py
+</code></pre>
+<p>A run's own files come first, and then those of its build. For a file sent
+before Maestro kept what was sent, only the name is known.</p>
 <p>What you send is checked the way a build checks the repository's files, and
 an invalid file fails the build or refuses the run. A file can be at most
 1 MiB.</p>

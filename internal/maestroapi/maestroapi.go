@@ -84,20 +84,31 @@ type errorResponse struct {
 	Error string `json:"error"`
 }
 
+// SentFile is a file sent from the CLI as the server keeps it: the name it
+// stood in for and its SHA-256, empty for one sent before the server kept
+// what was sent.
+type SentFile struct {
+	Name   string `json:"name"`
+	SHA256 string `json:"sha256,omitempty"`
+}
+
 // Build is one `maestro build`, whether or not it still has its image.
 // Status is running, success or error.
 type Build struct {
-	ID         int64     `json:"id"`
-	Forge      string    `json:"forge"`
-	Host       string    `json:"host"`
-	Repo       string    `json:"repo"`
-	Ref        string    `json:"ref"`
-	Status     string    `json:"status"`
-	ImageID    string    `json:"image_id,omitempty"`
-	Error      string    `json:"error,omitempty"`
-	LocalFiles []string  `json:"local_files,omitempty"`
-	CreatedAt  time.Time `json:"created_at"`
-	FinishedAt time.Time `json:"finished_at"`
+	ID         int64    `json:"id"`
+	Forge      string   `json:"forge"`
+	Host       string   `json:"host"`
+	Repo       string   `json:"repo"`
+	Ref        string   `json:"ref"`
+	Status     string   `json:"status"`
+	ImageID    string   `json:"image_id,omitempty"`
+	Error      string   `json:"error,omitempty"`
+	LocalFiles []string `json:"local_files,omitempty"`
+	// SentFiles are the same with the SHA-256 of each; left out by a
+	// server from before.
+	SentFiles  []SentFile `json:"sent_files,omitempty"`
+	CreatedAt  time.Time  `json:"created_at"`
+	FinishedAt time.Time  `json:"finished_at"`
 }
 
 type Image struct {
@@ -129,10 +140,13 @@ type Run struct {
 	// line's in one tree; empty from a server from before.
 	OutputsLayout string `json:"outputs_layout,omitempty"`
 	// LocalFiles are those sent from the CLI its lines came from.
-	LocalFiles []string       `json:"local_files,omitempty"`
-	Lines      map[string]int `json:"lines"`
-	CreatedAt  time.Time      `json:"created_at"`
-	Detail     []RunLine      `json:"line_detail"`
+	LocalFiles []string `json:"local_files,omitempty"`
+	// SentFiles are the same with the SHA-256 of each; left out by a
+	// server from before.
+	SentFiles []SentFile     `json:"sent_files,omitempty"`
+	Lines     map[string]int `json:"lines"`
+	CreatedAt time.Time      `json:"created_at"`
+	Detail    []RunLine      `json:"line_detail"`
 
 	// RetryOf is the run whose lines it runs again; 0 for a run of its own.
 	RetryOf int64 `json:"retry_of,omitempty"`
@@ -560,6 +574,12 @@ func RunLogs(ctx context.Context, maestroKey string, id, line int64, opts LogOpt
 	}
 	path := runPath(id) + "/lines/" + strconv.FormatInt(line, 10) + "/logs?" + query.Encode()
 	return download(ctx, maestroKey, path, w)
+}
+
+// RunSent writes the content of a file sent from the CLI that a run's lines
+// came from to w: the run's own, or else its build's.
+func RunSent(ctx context.Context, maestroKey string, id int64, name string, w io.Writer) error {
+	return download(ctx, maestroKey, runPath(id)+"/sent/"+url.PathEscape(name), w)
 }
 
 func DownloadRunFile(ctx context.Context, maestroKey string, id, line int64, file string, w io.Writer) error {

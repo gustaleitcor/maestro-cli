@@ -126,6 +126,21 @@ run already downloaded there.`,
 	RunE:              runRunsGet,
 }
 
+var runsSentCmd = &cobra.Command{
+	Use:   "sent <run> <file>",
+	Short: "Print a file you sent with maestro run or maestro build",
+	Long: `Prints a file sent from your computer that a run's lines came from:
+maestro.toml, the generator or the Dockerfile, sent with -c, -g or -f. The
+run's own comes first, and then its build's. Name the file as the repository
+would: maestro.toml, the generator's name, or Dockerfile. maestro runs show
+lists what a run was sent, with the SHA-256 of each.`,
+	Example: `  maestro runs sent 31 maestro.toml
+  maestro runs sent 31 genvrs.py > genvrs.py`,
+	Args:              cobra.ExactArgs(2),
+	ValidArgsFunction: completeRuns,
+	RunE:              runRunsSent,
+}
+
 var runsCancelCmd = &cobra.Command{
 	Use:   "cancel <run>",
 	Short: "Cancel a run: drop what hasn't started and stop what has",
@@ -216,7 +231,7 @@ func init() {
 	rootCmd.AddCommand(runsCmd)
 	addYesFlag(runsRmCmd)
 	runsKeepCmd.Flags().BoolVar(&runsKeepOff, "off", false, "let the run expire again")
-	runsCmd.AddCommand(runsListCmd, runsShowCmd, runsLogsCmd, runsGetCmd, runsCancelCmd, runsRetryCmd, runsKeepCmd, runsRmCmd)
+	runsCmd.AddCommand(runsListCmd, runsShowCmd, runsLogsCmd, runsGetCmd, runsSentCmd, runsCancelCmd, runsRetryCmd, runsKeepCmd, runsRmCmd)
 }
 
 // addWatchFlags gives a command --watch and --interval, for whatever ends
@@ -496,6 +511,11 @@ func writeRunShow(out io.Writer, run *maestroapi.Run, onlyFailed bool) error {
 	fmt.Fprintf(out, "Run %d of %s@%s (build #%d%s): %s, on %s\n", run.ID, run.Repo, run.Ref, run.BuildID, retry, run.Status, where)
 	if len(run.LocalFiles) > 0 {
 		fmt.Fprintln(out, dimStyle.Render(fmt.Sprintf("Lines from your %s, not the build's.", strings.Join(run.LocalFiles, ", "))))
+		for _, f := range run.SentFiles {
+			if f.SHA256 != "" {
+				fmt.Fprintln(out, dimStyle.Render(fmt.Sprintf("  %s  sha256 %s", f.Name, f.SHA256)))
+			}
+		}
 	}
 	if expiresWithin(*run, time.Now()) {
 		fmt.Fprintln(out, warnStyle.Render(fmt.Sprintf("Maestro deletes this run and its files on %s. Keep it with `maestro runs keep %d`.", run.ExpiresAt.Local().Format("2006-01-02 at 15:04"), run.ID)))
@@ -590,6 +610,14 @@ func showArgs(args []string) string {
 		quoted[i] = a
 	}
 	return strings.Join(quoted, " ")
+}
+
+func runRunsSent(cmd *cobra.Command, args []string) error {
+	id, err := parseID(args[0], "run")
+	if err != nil {
+		return err
+	}
+	return maestroapi.RunSent(cmd.Context(), maestroKey, id, args[1], os.Stdout)
 }
 
 func runRunsLogs(cmd *cobra.Command, args []string) error {

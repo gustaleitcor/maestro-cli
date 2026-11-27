@@ -287,6 +287,14 @@ func TestWriteRunShow(t *testing.T) {
 		}
 	}
 
+	// What was sent from the CLI, with the digest of each.
+	out.Reset()
+	writeRunShow(&out, &maestroapi.Run{ID: 33, Status: "queued", LocalFiles: []string{"maestro.toml", "genvrs.py"},
+		SentFiles: []maestroapi.SentFile{{Name: "maestro.toml", SHA256: "ab12"}, {Name: "genvrs.py"}}}, false)
+	if got := out.String(); !strings.Contains(got, "Lines from your maestro.toml, genvrs.py") || !strings.Contains(got, "maestro.toml  sha256 ab12") || strings.Contains(got, "genvrs.py  sha256") {
+		t.Errorf("sent files:\n%s", got)
+	}
+
 	out.Reset()
 	writeRunShow(&out, &maestroapi.Run{ID: 5, Status: "queued"}, false)
 	if !strings.Contains(out.String(), "on any machine") {
