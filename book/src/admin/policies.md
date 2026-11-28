@@ -111,6 +111,16 @@ Changing the generator's memory has orq compile its Python again, which
 takes a few seconds at the next script. A build whose generator is running
 then finishes first.
 
+### Lines
+
+What a line gets when its `maestro.toml` and the generator don't say. A
+build keeps what it read, so a change applies to builds made after it.
+
+| Setting | Default | Bounds | What it is |
+| --- | --- | --- | --- |
+| `line_cpus` | 1 | 1 to 1024 | The cores a line gets when its `maestro.toml` doesn't say |
+| `line_memory_mb` | 512 | 6 to 16777216 | The memory a line gets when its `maestro.toml` doesn't say |
+
 ## Checking what is in force
 
 `maestro settings` prints the saved settings for any user, and

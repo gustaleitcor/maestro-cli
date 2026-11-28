@@ -270,6 +270,14 @@ to the next build or run.</p>
 <p>Changing the generator's memory has orq compile its Python again, which
 takes a few seconds at the next script. A build whose generator is running
 then finishes first.</p>
+<h3 id="lines"><a class="header" href="#lines">Lines</a></h3>
+<p>What a line gets when its <code>maestro.toml</code> and the generator don't say. A
+build keeps what it read, so a change applies to builds made after it.</p>
+<div class="table-wrapper"><table><thead><tr><th>Setting</th><th>Default</th><th>Bounds</th><th>What it is</th></tr></thead><tbody>
+<tr><td><code>line_cpus</code></td><td>1</td><td>1 to 1024</td><td>The cores a line gets when its <code>maestro.toml</code> doesn't say</td></tr>
+<tr><td><code>line_memory_mb</code></td><td>512</td><td>6 to 16777216</td><td>The memory a line gets when its <code>maestro.toml</code> doesn't say</td></tr>
+</tbody></table>
+</div>
 <h2 id="checking-what-is-in-force"><a class="header" href="#checking-what-is-in-force">Checking what is in force</a></h2>
 <p><code>maestro settings</code> prints the saved settings for any user, and
 <code>maestro queue</code> ends with a one-line summary of them.</p>

@@ -13,8 +13,8 @@ introduces the keys one at a time, and this page is the lookup table.
 | [`outputs`](../repo/maestro-toml.md#outputs) | List of strings | None, so only the logs are kept | The files and directories to keep from each container |
 | [`outputs_layout`](../repo/maestro-toml.md#outputs_layout) | `"per-line"` or `"shared"` | `"per-line"` | Whether each line's outputs go in a directory of their own or all into one tree for the run |
 | [`outputs_every`](../repo/maestro-toml.md#outputs_every) | Duration, such as `"30m"` | None, so outputs are copied only when a line ends | How often a running line's logs and outputs are copied out |
-| [`cpus`](../repo/maestro-toml.md#cpus-and-memory) | Whole number | 1 | The cores each container can use, and the cores a machine must have free to start it |
-| [`memory`](../repo/maestro-toml.md#cpus-and-memory) | Whole number, in MB | 512 | The memory each container can use, and the memory a machine must have free to start it |
+| [`cpus`](../repo/maestro-toml.md#cpus-and-memory) | Whole number | 1, or the server's `line cpus` | The cores each container can use, and the cores a machine must have free to start it |
+| [`memory`](../repo/maestro-toml.md#cpus-and-memory) | Whole number, in MB | 512, or the server's `line memory mb` | The memory each container can use, and the memory a machine must have free to start it |
 | [`env`](../repo/maestro-toml.md#env) | Table of strings | None | Environment variables set in every container |
 | [`retries`](../repo/maestro-toml.md#retries) | Whole number | 0 | How many times a line that loses its machine goes back to the queue |
 | [`time`](../repo/maestro-toml.md#time) | Duration, such as `"90m"` or `"2h"` | The server's limit, a week unless your administrator set another | The longest each line may run before Maestro stops it |

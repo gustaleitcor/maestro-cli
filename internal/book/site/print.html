@@ -2470,6 +2470,14 @@ to the next build or run.</p>
 <p>Changing the generator's memory has orq compile its Python again, which
 takes a few seconds at the next script. A build whose generator is running
 then finishes first.</p>
+<h3 id="lines"><a class="header" href="#lines">Lines</a></h3>
+<p>What a line gets when its <code>maestro.toml</code> and the generator don't say. A
+build keeps what it read, so a change applies to builds made after it.</p>
+<div class="table-wrapper"><table><thead><tr><th>Setting</th><th>Default</th><th>Bounds</th><th>What it is</th></tr></thead><tbody>
+<tr><td><code>line_cpus</code></td><td>1</td><td>1 to 1024</td><td>The cores a line gets when its <code>maestro.toml</code> doesn't say</td></tr>
+<tr><td><code>line_memory_mb</code></td><td>512</td><td>6 to 16777216</td><td>The memory a line gets when its <code>maestro.toml</code> doesn't say</td></tr>
+</tbody></table>
+</div>
 <h2 id="checking-what-is-in-force"><a class="header" href="#checking-what-is-in-force">Checking what is in force</a></h2>
 <p><code>maestro settings</code> prints the saved settings for any user, and
 <code>maestro queue</code> ends with a one-line summary of them.</p>
@@ -3684,8 +3692,8 @@ introduces the keys one at a time, and this page is the lookup table.</p>
 <tr><td><a href="reference/../repo/maestro-toml.html#outputs"><code>outputs</code></a></td><td>List of strings</td><td>None, so only the logs are kept</td><td>The files and directories to keep from each container</td></tr>
 <tr><td><a href="reference/../repo/maestro-toml.html#outputs_layout"><code>outputs_layout</code></a></td><td><code>"per-line"</code> or <code>"shared"</code></td><td><code>"per-line"</code></td><td>Whether each line's outputs go in a directory of their own or all into one tree for the run</td></tr>
 <tr><td><a href="reference/../repo/maestro-toml.html#outputs_every"><code>outputs_every</code></a></td><td>Duration, such as <code>"30m"</code></td><td>None, so outputs are copied only when a line ends</td><td>How often a running line's logs and outputs are copied out</td></tr>
-<tr><td><a href="reference/../repo/maestro-toml.html#cpus-and-memory"><code>cpus</code></a></td><td>Whole number</td><td>1</td><td>The cores each container can use, and the cores a machine must have free to start it</td></tr>
-<tr><td><a href="reference/../repo/maestro-toml.html#cpus-and-memory"><code>memory</code></a></td><td>Whole number, in MB</td><td>512</td><td>The memory each container can use, and the memory a machine must have free to start it</td></tr>
+<tr><td><a href="reference/../repo/maestro-toml.html#cpus-and-memory"><code>cpus</code></a></td><td>Whole number</td><td>1, or the server's <code>line cpus</code></td><td>The cores each container can use, and the cores a machine must have free to start it</td></tr>
+<tr><td><a href="reference/../repo/maestro-toml.html#cpus-and-memory"><code>memory</code></a></td><td>Whole number, in MB</td><td>512, or the server's <code>line memory mb</code></td><td>The memory each container can use, and the memory a machine must have free to start it</td></tr>
 <tr><td><a href="reference/../repo/maestro-toml.html#env"><code>env</code></a></td><td>Table of strings</td><td>None</td><td>Environment variables set in every container</td></tr>
 <tr><td><a href="reference/../repo/maestro-toml.html#retries"><code>retries</code></a></td><td>Whole number</td><td>0</td><td>How many times a line that loses its machine goes back to the queue</td></tr>
 <tr><td><a href="reference/../repo/maestro-toml.html#time"><code>time</code></a></td><td>Duration, such as <code>"90m"</code> or <code>"2h"</code></td><td>The server's limit, a week unless your administrator set another</td><td>The longest each line may run before Maestro stops it</td></tr>
