@@ -83,7 +83,7 @@ Keeping out.txt from each container.
 ```
 
 The line that starts with `Read maestro.toml` says what a run of this build
-will do. The template's `maestro.toml` lists two sets of parameters, so the
+will do. The template's `maestro.toml` lists two lines, so the
 run has two containers. Maestro calls each one a line.
 
 After the build, `--watch` draws the run and redraws it every two seconds:
@@ -92,7 +92,7 @@ After the build, `--watch` draws the run and redraws it every two seconds:
 Run 31 of gustaleitcor/maestro-template@main (build #12): running, on any machine
 2 line(s): 1 assigned, 1 running
 
-LINE  PARAMETERS                        MACHINE  STATUS    FILES
+LINE  ARGS                              MACHINE  STATUS    FILES
 1     -t 10 out.txt                     Q1       running   -
 2     -t 20 --label 'long run' out.txt  Q2       assigned  -
 ```
@@ -108,7 +108,7 @@ lines have ended:
 Run 31 of gustaleitcor/maestro-template@main (build #12): succeeded, on any machine
 2 line(s): 2 succeeded
 
-LINE  PARAMETERS                        MACHINE  STATUS     FILES
+LINE  ARGS                              MACHINE  STATUS     FILES
 1     -t 10 out.txt                     Q1       succeeded  out.txt
 2     -t 20 --label 'long run' out.txt  Q2       succeeded  out.txt
 ```
@@ -157,7 +157,7 @@ beside it.
 
 1. Maestro cloned the repository and built an image from its Dockerfile.
    That is build #12.
-2. It read `maestro.toml`, which lists two lines of parameters and one file
+2. It read `maestro.toml`, which lists two lines and one file
    to keep.
 3. `--watch` started run 31 of that build, with one container for each line.
 4. Each container ran the image's program with its line as arguments, on a

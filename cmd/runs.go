@@ -597,9 +597,9 @@ func writeRunShow(out io.Writer, run *maestroapi.Run, onlyFailed bool) error {
 	// A server from before lines had a time sends none, and gets no column.
 	timed := slices.ContainsFunc(lines, func(l maestroapi.RunLine) bool { return l.Time != nil })
 	w := tabwriter.NewWriter(out, 0, 0, 2, ' ', 0)
-	headings := "LINE\tPARAMETERS\tMACHINE\tSTATUS\tFILES"
+	headings := "LINE\tARGS\tMACHINE\tSTATUS\tFILES"
 	if timed {
-		headings = "LINE\tPARAMETERS\tMACHINE\tSTATUS\tTIME\tFILES"
+		headings = "LINE\tARGS\tMACHINE\tSTATUS\tTIME\tFILES"
 	}
 	fmt.Fprintln(w, headings)
 	for _, l := range lines {

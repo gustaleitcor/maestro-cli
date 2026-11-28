@@ -24,7 +24,7 @@ the repository again at the commit the build was made from, puts your files
 over the clone, runs the generator there, and starts the build's image on
 the lines that result. It takes seconds, because no image is built.
 
-Use it to try other parameters, other `cpus` and `memory`, other machines or
+Use it to try other lines, other `cpus` and `memory`, other machines or
 another seed. For a private repository the CLI sends the forge token it has,
 so the server can clone.
 

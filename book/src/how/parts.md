@@ -70,7 +70,7 @@ sequenceDiagram
     orq->>orq: read maestro.toml, run the generator, build the image
     orq-->>you: build #12
     you->>orq: maestro run 12
-    orq->>orq: queue one line per line of parameters
+    orq->>orq: queue one line per line of maestro.toml
     loop each line, when its turn comes and a machine has room
         orq->>machine: copy the image (once), start the container
         machine-->>orq: it ended: logs and outputs

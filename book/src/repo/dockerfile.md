@@ -16,7 +16,7 @@ COPY requirements.txt /app/requirements.txt
 RUN pip install --no-cache-dir -r /app/requirements.txt
 COPY . /app
 
-# Your program. Each line of `parameters` replaces CMD and reaches it as
+# Your program. Each of maestro.toml's `lines` replaces CMD and reaches it as
 # arguments; -u prints as it goes, so logs can be followed.
 ENTRYPOINT ["python", "-u", "/app/main.py"]
 
@@ -29,11 +29,11 @@ Three of its instructions decide how Maestro runs the image.
 | Instruction | What Maestro does with it |
 | --- | --- |
 | `ENTRYPOINT` | The program every container starts. Maestro never changes it. |
-| `CMD` | The arguments the program gets when a run supplies none. A line of parameters replaces it. |
+| `CMD` | The arguments the program gets when a run supplies none. A line of `lines` replaces it. |
 | `WORKDIR` | The directory the program starts in. A relative path among the files to keep is looked for here. |
 
 So the template's containers run `python -u /app/main.py` followed by either
-a line of parameters or, when there are none, `-t 1 out.txt`.
+a line of `lines` or, when there are none, `-t 1 out.txt`.
 
 Write `ENTRYPOINT` as a list, as above. Written as plain text
 (`ENTRYPOINT python /app/main.py`), it runs through a shell that drops the
@@ -71,7 +71,7 @@ A run of that build is one line:
 Run 32 of ada/maestro-template@main (build #13): succeeded, on any machine
 1 line(s): 1 succeeded
 
-LINE  PARAMETERS         MACHINE  STATUS     FILES
+LINE  ARGS               MACHINE  STATUS     FILES
 1     (image's command)  Q1       succeeded  -
 ```
 
@@ -121,7 +121,7 @@ from earlier builds, so installing dependencies takes the same time each
 time. A build that runs longer than the server allows, 30 minutes unless the
 administrator changed it, fails.
 
-Changing only the parameters doesn't need a build. `maestro run <build> -c
+Changing only the lines doesn't need a build. `maestro run <build> -c
 maestro.toml` runs an image you already have on other lines, as
 [Trying a change without pushing it](local-files.md) explains.
 

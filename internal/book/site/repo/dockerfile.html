@@ -193,7 +193,7 @@ COPY requirements.txt /app/requirements.txt
 RUN pip install --no-cache-dir -r /app/requirements.txt
 COPY . /app
 
-# Your program. Each line of `parameters` replaces CMD and reaches it as
+# Your program. Each of maestro.toml's `lines` replaces CMD and reaches it as
 # arguments; -u prints as it goes, so logs can be followed.
 ENTRYPOINT ["python", "-u", "/app/main.py"]
 
@@ -203,12 +203,12 @@ CMD ["-t", "1", "out.txt"]
 <p>Three of its instructions decide how Maestro runs the image.</p>
 <div class="table-wrapper"><table><thead><tr><th>Instruction</th><th>What Maestro does with it</th></tr></thead><tbody>
 <tr><td><code>ENTRYPOINT</code></td><td>The program every container starts. Maestro never changes it.</td></tr>
-<tr><td><code>CMD</code></td><td>The arguments the program gets when a run supplies none. A line of parameters replaces it.</td></tr>
+<tr><td><code>CMD</code></td><td>The arguments the program gets when a run supplies none. A line of <code>lines</code> replaces it.</td></tr>
 <tr><td><code>WORKDIR</code></td><td>The directory the program starts in. A relative path among the files to keep is looked for here.</td></tr>
 </tbody></table>
 </div>
 <p>So the template's containers run <code>python -u /app/main.py</code> followed by either
-a line of parameters or, when there are none, <code>-t 1 out.txt</code>.</p>
+a line of <code>lines</code> or, when there are none, <code>-t 1 out.txt</code>.</p>
 <p>Write <code>ENTRYPOINT</code> as a list, as above. Written as plain text
 (<code>ENTRYPOINT python /app/main.py</code>), it runs through a shell that drops the
 arguments, and every line would run the program with none.</p>
@@ -235,7 +235,7 @@ build log says what its runs will do:</p>
 <pre><code class="language-text">Run 32 of ada/maestro-template@main (build #13): succeeded, on any machine
 1 line(s): 1 succeeded
 
-LINE  PARAMETERS         MACHINE  STATUS     FILES
+LINE  ARGS               MACHINE  STATUS     FILES
 1     (image's command)  Q1       succeeded  -
 </code></pre>
 <p>That is one container, started with the image's own <code>CMD</code>, with 1 core and
@@ -271,7 +271,7 @@ Maestro copies the image there, and the line waits for the copy.</p>
 from earlier builds, so installing dependencies takes the same time each
 time. A build that runs longer than the server allows, 30 minutes unless the
 administrator changed it, fails.</p>
-<p>Changing only the parameters doesn't need a build. <code>maestro run &lt;build&gt; -c maestro.toml</code> runs an image you already have on other lines, as
+<p>Changing only the lines doesn't need a build. <code>maestro run &lt;build&gt; -c maestro.toml</code> runs an image you already have on other lines, as
 <a href="local-files.html">Trying a change without pushing it</a> explains.</p>
 <h2 id="printing-as-the-program-runs"><a class="header" href="#printing-as-the-program-runs">Printing as the program runs</a></h2>
 <p>The template starts Python with <code>-u</code>, which turns off output buffering.

@@ -13,7 +13,7 @@ administrator set another limit.
 This is the template's file, with its comments removed:
 
 ```toml
-parameters = [
+lines = [
   "-t 10 out.txt",
   "-t 20 --label 'long run' out.txt",
 ]
@@ -29,7 +29,7 @@ them, push the change and build again, or
 The sections below add one key at a time. Each can be tried on your copy of
 the template: edit, push, and `maestro build <your copy> --watch`.
 
-## `parameters`
+## `lines`
 
 Each string is one line, and a run starts one container for each line. The
 line's words replace the image's `CMD`, so the program receives them as its
@@ -49,7 +49,7 @@ program that needs a shell can be a shell script.
 Add a third line, and the next build says `3 lines`:
 
 ```toml
-parameters = [
+lines = [
   "-t 10 out.txt",
   "-t 20 --label 'long run' out.txt",
   "-t 5 --label quick out.txt",
@@ -58,6 +58,9 @@ parameters = [
 
 A run has at most 5000 lines. When a list gets long or follows a pattern, a
 [generator](generator.md) can compute it.
+
+`lines` was called `parameters` before. Maestro still reads a
+`maestro.toml` that says `parameters`, and refuses one that has both.
 
 ## `outputs`
 
@@ -241,7 +244,7 @@ generator = "genvrs.py"
 ```
 
 This names a Python script in the repository that computes lines. They come
-after the lines of `parameters`, and the script can give each of its lines
+after the lines of `lines`, and the script can give each of its lines
 its own `cpus`, `memory`, `env`, `outputs`, `time` and `retries`. The
 [next chapter](generator.md) is about it.
 
@@ -252,7 +255,7 @@ log say why. A misspelt key is an error too, so that a typo isn't silently
 ignored:
 
 ```text
-maestro.toml: unknown key "paramters" (known: machines, parameters, generator, dockerfile, outputs, outputs_layout, outputs_every, cpus, memory, env, time, retries)
+maestro.toml: unknown key "paramters" (known: lines, machines, generator, dockerfile, outputs, outputs_layout, outputs_every, network, cpus, memory, env, time, retries)
 ```
 
 [maestro.toml keys](../reference/maestro-toml.md) lists every key with its

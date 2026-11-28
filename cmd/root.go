@@ -29,7 +29,7 @@ var rootCmd = &cobra.Command{
 	Use:   "maestro",
 	Short: "Build images from your repositories and run them on Maestro's machines",
 	Long: `Builds container images from your git repositories and runs them on
-Maestro's machines, one container for each line of parameters.
+Maestro's machines, one container for each line of maestro.toml.
 
   maestro login            sign in
   maestro build my-app     build an image, which gets a build number

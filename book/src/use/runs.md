@@ -41,7 +41,7 @@ when a run expires.
 Run 33 of ada/maestro-template@main (build #14): failed, on any machine
 2 line(s): 1 succeeded, 1 failed
 
-LINE  PARAMETERS      MACHINE  STATUS           TIME  FILES
+LINE  ARGS            MACHINE  STATUS           TIME  FILES
 1     -t 10 out.txt   Q1       succeeded        2h    out.txt
 2     -t ten out.txt  Q2       failed (exit 2)  2h    out.txt (missing)
 ```

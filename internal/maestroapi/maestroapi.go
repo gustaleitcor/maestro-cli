@@ -121,7 +121,7 @@ type Image struct {
 	CreatedAt time.Time `json:"created_at"`
 }
 
-// Run is one `maestro run`: a container per line of parameters, spread
+// Run is one `maestro run`: a container per line, spread
 // over the machines. Status is queued, running, succeeded, failed or
 // cancelled.
 type Run struct {

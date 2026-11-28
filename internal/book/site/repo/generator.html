@@ -184,7 +184,7 @@
 line for each instance file, is easier to compute. A generator is a Python
 script in the repository that defines a function called <code>genvrs</code>. Every
 string the function yields becomes one line, split into words the same way a
-line of <a href="maestro-toml.html#parameters"><code>parameters</code></a> is.</p>
+line of <a href="maestro-toml.html#lines"><code>lines</code></a> is.</p>
 <h2 id="turn-on-the-templates-generator"><a class="header" href="#turn-on-the-templates-generator">Turn on the template's generator</a></h2>
 <p>The template already has one, <code>genvrs.py</code>:</p>
 <pre><code class="language-python">def genvrs() -&gt; Generator[str]:
@@ -201,8 +201,8 @@ explains it, and the script runs the same without it.</p>
 <p>Push and build. The build log now counts five containers:</p>
 <pre><code class="language-text">Read maestro.toml: 5 lines (3 from genvrs.py) on any machine, with 1 core and 512 MB each, keeping out.txt.
 </code></pre>
-<p>The two lines of <code>parameters</code> come first, then the three the generator
-yielded. If you delete <code>parameters</code>, the generator's lines are the whole run.</p>
+<p>The two <code>lines</code> of <code>maestro.toml</code> come first, then the three the generator
+yielded. If you delete <code>lines</code>, the generator's lines are the whole run.</p>
 <h2 id="a-grid-of-parameters"><a class="header" href="#a-grid-of-parameters">A grid of parameters</a></h2>
 <pre><code class="language-python">import itertools
 from collections.abc import Generator
@@ -278,7 +278,7 @@ to check what it computed.</p>
 <li>yields nothing</li>
 <li>yields something that isn't a string</li>
 <li>brings the run to more than 5000 lines (or the server's <code>lines per run</code>),
-counting those of <code>parameters</code></li>
+counting those of <code>lines</code></li>
 <li>sets a <code>Config</code> attribute to a value <code>maestro.toml</code> wouldn't accept, or
 sets one that isn't a setting</li>
 </ul>

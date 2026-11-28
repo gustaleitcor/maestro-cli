@@ -260,7 +260,7 @@ func TestWriteRunShow(t *testing.T) {
 	got := out.String()
 	for _, want := range []string{
 		"Run 31 of lab/sim@main (build #12): running, on Q1, Q2\n3 line(s): 1 queued, 1 succeeded, 1 failed\n\n",
-		"LINE  PARAMETERS", "-t 10 'long run'", "out.txt, plot.png (missing)", "failed (exit 2)", "(image's command)",
+		"LINE  ARGS", "-t 10 'long run'", "out.txt, plot.png (missing)", "failed (exit 2)", "(image's command)",
 		"\nline 2: logs cut at the 10 MB limit\n",
 	} {
 		if !strings.Contains(got, want) {

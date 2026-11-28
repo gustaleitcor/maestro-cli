@@ -194,7 +194,7 @@ of your own: <code>maestro run &lt;build&gt; -c my.toml</code>.</p>
 <a href="https://www.python-mip.com">mip</a> solver, one container for each instance
 and capacity.</p>
 <div class="table-wrapper"><table><thead><tr><th>File</th><th>What it shows</th></tr></thead><tbody>
-<tr><td><code>maestro.toml</code></td><td>Two lines of <code>parameters</code>, a <code>generator</code>, <code>cpus</code>, <code>memory</code>, <code>time</code>, <code>retries</code>, an <code>env</code> variable, and <code>outputs_layout = "shared"</code> for one <code>results/</code> folder</td></tr>
+<tr><td><code>maestro.toml</code></td><td>Two <code>lines</code>, a <code>generator</code>, <code>cpus</code>, <code>memory</code>, <code>time</code>, <code>retries</code>, an <code>env</code> variable, and <code>outputs_layout = "shared"</code> for one <code>results/</code> folder</td></tr>
 <tr><td><code>genvrs.py</code></td><td>Reads every file in <code>instances/</code> and yields three lines for each, with the capacity scaled by 0.25, 0.5 and 2</td></tr>
 <tr><td><code>main.py</code></td><td>Solves one instance, with as many solver threads as <code>MAESTRO_CPUS</code> says, and stops searching before <code>MAESTRO_TIME</code> runs out</td></tr>
 <tr><td><code>requirements.txt</code></td><td>The solver, installed by the Dockerfile</td></tr>
@@ -220,7 +220,7 @@ and goes back to the queue if its machine is lost.</p>
 run, and <code>maestro runs get</code> puts them all in <code>&lt;run&gt;/shared/results/</code>. Each
 line's logs stay in <code>&lt;run&gt;/&lt;line&gt;/</code>. The names differ by instance and
 capacity, so no line overwrites another's.</p>
-<p>With three instance files, a run has eleven lines: two from <code>parameters</code> and
+<p>With three instance files, a run has eleven lines: two from <code>lines</code> and
 nine from the generator.</p>
 <h2 id="stress-a-thousand-lines"><a class="header" href="#stress-a-thousand-lines"><code>stress</code>: a thousand lines</a></h2>
 <p>This branch is a stress test of the queue. Its containers do no useful work.

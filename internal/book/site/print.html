@@ -295,13 +295,13 @@ Queued run 31 of build #12: 2 line(s) on any machine.
 Keeping out.txt from each container.
 </code></pre>
 <p>The line that starts with <code>Read maestro.toml</code> says what a run of this build
-will do. The template's <code>maestro.toml</code> lists two sets of parameters, so the
+will do. The template's <code>maestro.toml</code> lists two lines, so the
 run has two containers. Maestro calls each one a line.</p>
 <p>After the build, <code>--watch</code> draws the run and redraws it every two seconds:</p>
 <pre><code class="language-text">Run 31 of gustaleitcor/maestro-template@main (build #12): running, on any machine
 2 line(s): 1 assigned, 1 running
 
-LINE  PARAMETERS                        MACHINE  STATUS    FILES
+LINE  ARGS                              MACHINE  STATUS    FILES
 1     -t 10 out.txt                     Q1       running   -
 2     -t 20 --label 'long run' out.txt  Q2       assigned  -
 </code></pre>
@@ -314,7 +314,7 @@ lines have ended:</p>
 <pre><code class="language-text">Run 31 of gustaleitcor/maestro-template@main (build #12): succeeded, on any machine
 2 line(s): 2 succeeded
 
-LINE  PARAMETERS                        MACHINE  STATUS     FILES
+LINE  ARGS                              MACHINE  STATUS     FILES
 1     -t 10 out.txt                     Q1       succeeded  out.txt
 2     -t 20 --label 'long run' out.txt  Q2       succeeded  out.txt
 </code></pre>
@@ -348,7 +348,7 @@ beside it.</p>
 <ol>
 <li>Maestro cloned the repository and built an image from its Dockerfile.
 That is build #12.</li>
-<li>It read <code>maestro.toml</code>, which lists two lines of parameters and one file
+<li>It read <code>maestro.toml</code>, which lists two lines and one file
 to keep.</li>
 <li><code>--watch</code> started run 31 of that build, with one container for each line.</li>
 <li>Each container ran the image's program with its line as arguments, on a
@@ -397,7 +397,7 @@ maestro build some-org/solver --ref v1.2.0      # someone else's, at a tag
 <h2 id="what-the-copy-holds"><a class="header" href="#what-the-copy-holds">What the copy holds</a></h2>
 <div class="table-wrapper"><table><thead><tr><th>File</th><th>What it is</th><th>Where this book covers it</th></tr></thead><tbody>
 <tr><td><code>Dockerfile</code></td><td>Builds the image. Your program is its <code>ENTRYPOINT</code>.</td><td><a href="start/../repo/dockerfile.html">The minimum: a Dockerfile</a></td></tr>
-<tr><td><code>maestro.toml</code></td><td>Optional. Lists the lines of parameters and the files to keep. The other keys are there too, commented out at their defaults.</td><td><a href="start/../repo/maestro-toml.html">maestro.toml</a></td></tr>
+<tr><td><code>maestro.toml</code></td><td>Optional. Lists the lines and the files to keep. The other keys are there too, commented out at their defaults.</td><td><a href="start/../repo/maestro-toml.html">maestro.toml</a></td></tr>
 <tr><td><code>genvrs.py</code></td><td>Optional. Computes lines in place of writing them out.</td><td><a href="start/../repo/generator.html">Generating lines with Python</a></td></tr>
 <tr><td><code>main.py</code></td><td>A stand-in program. It waits <code>-t</code> seconds and writes one line to a file.</td><td>Replace it with your program.</td></tr>
 <tr><td><code>requirements.txt</code></td><td>The Python packages the Dockerfile installs.</td><td></td></tr>
@@ -411,7 +411,7 @@ maestro build some-org/solver --ref v1.2.0      # someone else's, at a tag
 <li><code>maestro build &lt;your copy&gt; --watch</code>.</li>
 </ol>
 <p>A build clones what the forge has, so a change you haven't pushed isn't in
-it. When you only want to try other parameters, you can skip the push and
+it. When you only want to try other lines, you can skip the push and
 the build. <a href="start/../repo/local-files.html">Trying a change without pushing it</a> shows
 how.</p>
 <div style="break-before: page; page-break-before: always;"></div><h1 id="the-minimum-a-dockerfile"><a class="header" href="#the-minimum-a-dockerfile">The minimum: a Dockerfile</a></h1>
@@ -428,7 +428,7 @@ COPY requirements.txt /app/requirements.txt
 RUN pip install --no-cache-dir -r /app/requirements.txt
 COPY . /app
 
-# Your program. Each line of `parameters` replaces CMD and reaches it as
+# Your program. Each of maestro.toml's `lines` replaces CMD and reaches it as
 # arguments; -u prints as it goes, so logs can be followed.
 ENTRYPOINT ["python", "-u", "/app/main.py"]
 
@@ -438,12 +438,12 @@ CMD ["-t", "1", "out.txt"]
 <p>Three of its instructions decide how Maestro runs the image.</p>
 <div class="table-wrapper"><table><thead><tr><th>Instruction</th><th>What Maestro does with it</th></tr></thead><tbody>
 <tr><td><code>ENTRYPOINT</code></td><td>The program every container starts. Maestro never changes it.</td></tr>
-<tr><td><code>CMD</code></td><td>The arguments the program gets when a run supplies none. A line of parameters replaces it.</td></tr>
+<tr><td><code>CMD</code></td><td>The arguments the program gets when a run supplies none. A line of <code>lines</code> replaces it.</td></tr>
 <tr><td><code>WORKDIR</code></td><td>The directory the program starts in. A relative path among the files to keep is looked for here.</td></tr>
 </tbody></table>
 </div>
 <p>So the template's containers run <code>python -u /app/main.py</code> followed by either
-a line of parameters or, when there are none, <code>-t 1 out.txt</code>.</p>
+a line of <code>lines</code> or, when there are none, <code>-t 1 out.txt</code>.</p>
 <p>Write <code>ENTRYPOINT</code> as a list, as above. Written as plain text
 (<code>ENTRYPOINT python /app/main.py</code>), it runs through a shell that drops the
 arguments, and every line would run the program with none.</p>
@@ -470,7 +470,7 @@ build log says what its runs will do:</p>
 <pre><code class="language-text">Run 32 of ada/maestro-template@main (build #13): succeeded, on any machine
 1 line(s): 1 succeeded
 
-LINE  PARAMETERS         MACHINE  STATUS     FILES
+LINE  ARGS               MACHINE  STATUS     FILES
 1     (image's command)  Q1       succeeded  -
 </code></pre>
 <p>That is one container, started with the image's own <code>CMD</code>, with 1 core and
@@ -506,7 +506,7 @@ Maestro copies the image there, and the line waits for the copy.</p>
 from earlier builds, so installing dependencies takes the same time each
 time. A build that runs longer than the server allows, 30 minutes unless the
 administrator changed it, fails.</p>
-<p>Changing only the parameters doesn't need a build. <code>maestro run &lt;build&gt; -c maestro.toml</code> runs an image you already have on other lines, as
+<p>Changing only the lines doesn't need a build. <code>maestro run &lt;build&gt; -c maestro.toml</code> runs an image you already have on other lines, as
 <a href="repo/local-files.html">Trying a change without pushing it</a> explains.</p>
 <h2 id="printing-as-the-program-runs"><a class="header" href="#printing-as-the-program-runs">Printing as the program runs</a></h2>
 <p>The template starts Python with <code>-u</code>, which turns off output buffering.
@@ -523,7 +523,7 @@ container, the image's own command, 1 core, 512 MB, any machine, no files.
 A line runs for as long as the server lets it, a week unless your
 administrator set another limit.</p>
 <p>This is the template's file, with its comments removed:</p>
-<pre><code class="language-toml">parameters = [
+<pre><code class="language-toml">lines = [
   "-t 10 out.txt",
   "-t 20 --label 'long run' out.txt",
 ]
@@ -536,7 +536,7 @@ them, push the change and build again, or
 <a href="repo/local-files.html">send the file with a run</a>.</p>
 <p>The sections below add one key at a time. Each can be tried on your copy of
 the template: edit, push, and <code>maestro build &lt;your copy&gt; --watch</code>.</p>
-<h2 id="parameters"><a class="header" href="#parameters"><code>parameters</code></a></h2>
+<h2 id="lines"><a class="header" href="#lines"><code>lines</code></a></h2>
 <p>Each string is one line, and a run starts one container for each line. The
 line's words replace the image's <code>CMD</code>, so the program receives them as its
 arguments. The template's two lines start these two containers:</p>
@@ -549,7 +549,7 @@ reaches the program as one argument. Nothing else is special, because no
 shell runs the line. A <code>$HOME</code> or a <code>*</code> reaches the program as typed. A
 program that needs a shell can be a shell script.</p>
 <p>Add a third line, and the next build says <code>3 lines</code>:</p>
-<pre><code class="language-toml">parameters = [
+<pre><code class="language-toml">lines = [
   "-t 10 out.txt",
   "-t 20 --label 'long run' out.txt",
   "-t 5 --label quick out.txt",
@@ -557,6 +557,8 @@ program that needs a shell can be a shell script.</p>
 </code></pre>
 <p>A run has at most 5000 lines. When a list gets long or follows a pattern, a
 <a href="repo/generator.html">generator</a> can compute it.</p>
+<p><code>lines</code> was called <code>parameters</code> before. Maestro still reads a
+<code>maestro.toml</code> that says <code>parameters</code>, and refuses one that has both.</p>
 <h2 id="outputs"><a class="header" href="#outputs"><code>outputs</code></a></h2>
 <pre><code class="language-toml">outputs = ["out.txt", "results/", "plots/summary.png"]
 </code></pre>
@@ -679,14 +681,14 @@ repository and must stay inside it. The root remains the build's context, so
 <pre><code class="language-toml">generator = "genvrs.py"
 </code></pre>
 <p>This names a Python script in the repository that computes lines. They come
-after the lines of <code>parameters</code>, and the script can give each of its lines
+after the lines of <code>lines</code>, and the script can give each of its lines
 its own <code>cpus</code>, <code>memory</code>, <code>env</code>, <code>outputs</code>, <code>time</code> and <code>retries</code>. The
 <a href="repo/generator.html">next chapter</a> is about it.</p>
 <h2 id="when-the-file-is-wrong"><a class="header" href="#when-the-file-is-wrong">When the file is wrong</a></h2>
 <p>An invalid <code>maestro.toml</code> fails the build, and the last lines of the build
 log say why. A misspelt key is an error too, so that a typo isn't silently
 ignored:</p>
-<pre><code class="language-text">maestro.toml: unknown key "paramters" (known: machines, parameters, generator, dockerfile, outputs, outputs_layout, outputs_every, cpus, memory, env, time, retries)
+<pre><code class="language-text">maestro.toml: unknown key "paramters" (known: lines, machines, generator, dockerfile, outputs, outputs_layout, outputs_every, network, cpus, memory, env, time, retries)
 </code></pre>
 <p><a href="repo/../reference/maestro-toml.html">maestro.toml keys</a> lists every key with its
 default and its limits on one page.</p>
@@ -695,7 +697,7 @@ default and its limits on one page.</p>
 line for each instance file, is easier to compute. A generator is a Python
 script in the repository that defines a function called <code>genvrs</code>. Every
 string the function yields becomes one line, split into words the same way a
-line of <a href="repo/maestro-toml.html#parameters"><code>parameters</code></a> is.</p>
+line of <a href="repo/maestro-toml.html#lines"><code>lines</code></a> is.</p>
 <h2 id="turn-on-the-templates-generator"><a class="header" href="#turn-on-the-templates-generator">Turn on the template's generator</a></h2>
 <p>The template already has one, <code>genvrs.py</code>:</p>
 <pre><code class="language-python">def genvrs() -&gt; Generator[str]:
@@ -712,8 +714,8 @@ explains it, and the script runs the same without it.</p>
 <p>Push and build. The build log now counts five containers:</p>
 <pre><code class="language-text">Read maestro.toml: 5 lines (3 from genvrs.py) on any machine, with 1 core and 512 MB each, keeping out.txt.
 </code></pre>
-<p>The two lines of <code>parameters</code> come first, then the three the generator
-yielded. If you delete <code>parameters</code>, the generator's lines are the whole run.</p>
+<p>The two <code>lines</code> of <code>maestro.toml</code> come first, then the three the generator
+yielded. If you delete <code>lines</code>, the generator's lines are the whole run.</p>
 <h2 id="a-grid-of-parameters"><a class="header" href="#a-grid-of-parameters">A grid of parameters</a></h2>
 <pre><code class="language-python">import itertools
 from collections.abc import Generator
@@ -789,7 +791,7 @@ to check what it computed.</p>
 <li>yields nothing</li>
 <li>yields something that isn't a string</li>
 <li>brings the run to more than 5000 lines (or the server's <code>lines per run</code>),
-counting those of <code>parameters</code></li>
+counting those of <code>lines</code></li>
 <li>sets a <code>Config</code> attribute to a value <code>maestro.toml</code> wouldn't accept, or
 sets one that isn't a setting</li>
 </ul>
@@ -884,7 +886,7 @@ maestro run 81 -c small.toml --watch                            # build #81's im
 the repository again at the commit the build was made from, puts your files
 over the clone, runs the generator there, and starts the build's image on
 the lines that result. It takes seconds, because no image is built.</p>
-<p>Use it to try other parameters, other <code>cpus</code> and <code>memory</code>, other machines or
+<p>Use it to try other lines, other <code>cpus</code> and <code>memory</code>, other machines or
 another seed. For a private repository the CLI sends the forge token it has,
 so the server can clone.</p>
 <p>A run doesn't take <code>-f</code>, and it ignores a <code>dockerfile</code> key in the
@@ -923,7 +925,7 @@ of your own: <code>maestro run &lt;build&gt; -c my.toml</code>.</p>
 <a href="https://www.python-mip.com">mip</a> solver, one container for each instance
 and capacity.</p>
 <div class="table-wrapper"><table><thead><tr><th>File</th><th>What it shows</th></tr></thead><tbody>
-<tr><td><code>maestro.toml</code></td><td>Two lines of <code>parameters</code>, a <code>generator</code>, <code>cpus</code>, <code>memory</code>, <code>time</code>, <code>retries</code>, an <code>env</code> variable, and <code>outputs_layout = "shared"</code> for one <code>results/</code> folder</td></tr>
+<tr><td><code>maestro.toml</code></td><td>Two <code>lines</code>, a <code>generator</code>, <code>cpus</code>, <code>memory</code>, <code>time</code>, <code>retries</code>, an <code>env</code> variable, and <code>outputs_layout = "shared"</code> for one <code>results/</code> folder</td></tr>
 <tr><td><code>genvrs.py</code></td><td>Reads every file in <code>instances/</code> and yields three lines for each, with the capacity scaled by 0.25, 0.5 and 2</td></tr>
 <tr><td><code>main.py</code></td><td>Solves one instance, with as many solver threads as <code>MAESTRO_CPUS</code> says, and stops searching before <code>MAESTRO_TIME</code> runs out</td></tr>
 <tr><td><code>requirements.txt</code></td><td>The solver, installed by the Dockerfile</td></tr>
@@ -949,7 +951,7 @@ and goes back to the queue if its machine is lost.</p>
 run, and <code>maestro runs get</code> puts them all in <code>&lt;run&gt;/shared/results/</code>. Each
 line's logs stay in <code>&lt;run&gt;/&lt;line&gt;/</code>. The names differ by instance and
 capacity, so no line overwrites another's.</p>
-<p>With three instance files, a run has eleven lines: two from <code>parameters</code> and
+<p>With three instance files, a run has eleven lines: two from <code>lines</code> and
 nine from the generator.</p>
 <h2 id="stress-a-thousand-lines"><a class="header" href="#stress-a-thousand-lines"><code>stress</code>: a thousand lines</a></h2>
 <p>This branch is a stress test of the queue. Its containers do no useful work.
@@ -1267,7 +1269,7 @@ when a run expires.</p>
 <pre><code class="language-text">Run 33 of ada/maestro-template@main (build #14): failed, on any machine
 2 line(s): 1 succeeded, 1 failed
 
-LINE  PARAMETERS      MACHINE  STATUS           TIME  FILES
+LINE  ARGS            MACHINE  STATUS           TIME  FILES
 1     -t 10 out.txt   Q1       succeeded        2h    out.txt
 2     -t ten out.txt  Q2       failed (exit 2)  2h    out.txt (missing)
 </code></pre>
@@ -1736,7 +1738,7 @@ without copying it again.</p>
     orq-&gt;&gt;orq: read maestro.toml, run the generator, build the image
     orq--&gt;&gt;you: build #12
     you-&gt;&gt;orq: maestro run 12
-    orq-&gt;&gt;orq: queue one line per line of parameters
+    orq-&gt;&gt;orq: queue one line per line of maestro.toml
     loop each line, when its turn comes and a machine has room
         orq-&gt;&gt;machine: copy the image (once), start the container
         machine--&gt;&gt;orq: it ended: logs and outputs
@@ -2464,7 +2466,7 @@ to the next build or run.</p>
 <div class="table-wrapper"><table><thead><tr><th>Setting</th><th>Default</th><th>Bounds</th><th>What it is</th></tr></thead><tbody>
 <tr><td><code>generator_timeout_seconds</code></td><td>30</td><td>1 to 600</td><td>The longest a generator may run</td></tr>
 <tr><td><code>generator_memory_mb</code></td><td>256</td><td>16 to 4096</td><td>The most memory a generator may use</td></tr>
-<tr><td><code>lines_per_run</code></td><td>5000</td><td>1 to 100000</td><td>The most lines a run may have, from <code>parameters</code> and the generator together</td></tr>
+<tr><td><code>lines_per_run</code></td><td>5000</td><td>1 to 100000</td><td>The most lines a run may have, from <code>lines</code> and the generator together</td></tr>
 <tr><td><code>retries_per_line</code></td><td>5</td><td>0 to 100</td><td>The most <code>retries</code> a line may ask for</td></tr>
 <tr><td><code>max_file_kib</code></td><td>1024</td><td>1 to 16384</td><td>The largest generator, or file sent with <code>-c</code>, <code>-g</code> or <code>-f</code>, that is read</td></tr>
 </tbody></table>
@@ -2472,7 +2474,7 @@ to the next build or run.</p>
 <p>Changing the generator's memory has orq compile its Python again, which
 takes a few seconds at the next script. A build whose generator is running
 then finishes first.</p>
-<h3 id="lines"><a class="header" href="#lines">Lines</a></h3>
+<h3 id="lines-1"><a class="header" href="#lines-1">Lines</a></h3>
 <p>What a line gets when its <code>maestro.toml</code> and the generator don't say. A
 build keeps what it read, so a change applies to builds made after it.</p>
 <div class="table-wrapper"><table><thead><tr><th>Setting</th><th>Default</th><th>Bounds</th><th>What it is</th></tr></thead><tbody>
@@ -3052,7 +3054,7 @@ without #.</p>
 <pre><code class="language-text">maestro builds run &lt;build&gt; [flags]
 </code></pre>
 <p>Queues a run of a build's image. The run starts one container for each
-line of parameters in the repository's maestro.toml, and one for each line
+line in the repository's maestro.toml, and one for each line
 its generator yielded when the image was built, on the machines maestro.toml
 names. Without a maestro.toml, one container runs the image's own command.</p>
 <p>&lt;build&gt; is the build's number as <code>maestro builds</code> shows it, with or
@@ -3431,7 +3433,7 @@ repositories once instead, or only those of --forge.</p>
 <pre><code class="language-text">maestro run &lt;build&gt; [flags]
 </code></pre>
 <p>Queues a run of a build's image. The run starts one container for each
-line of parameters in the repository's maestro.toml, and one for each line
+line in the repository's maestro.toml, and one for each line
 its generator yielded when the image was built, on the machines maestro.toml
 names. Without a maestro.toml, one container runs the image's own command.</p>
 <p>&lt;build&gt; is the build's number as <code>maestro builds</code> shows it, with or
@@ -3714,7 +3716,7 @@ in it are optional. <a href="reference/../repo/maestro-toml.html">maestro.toml: 
 introduces the keys one at a time, and this page is the lookup table.</p>
 <h2 id="the-keys"><a class="header" href="#the-keys">The keys</a></h2>
 <div class="table-wrapper"><table><thead><tr><th>Key</th><th>Type</th><th>Default</th><th>What it sets</th></tr></thead><tbody>
-<tr><td><a href="reference/../repo/maestro-toml.html#parameters"><code>parameters</code></a></td><td>List of strings</td><td>One line that runs the image's own <code>CMD</code></td><td>The lines of a run. Each string becomes the arguments of one container.</td></tr>
+<tr><td><a href="reference/../repo/maestro-toml.html#lines"><code>lines</code></a></td><td>List of strings</td><td>One line that runs the image's own <code>CMD</code></td><td>The lines of a run. Each string becomes the arguments of one container.</td></tr>
 <tr><td><a href="reference/../repo/maestro-toml.html#generator"><code>generator</code></a></td><td>String</td><td>None</td><td>A Python script in the repository whose <code>genvrs</code> function yields more lines</td></tr>
 <tr><td><a href="reference/../repo/maestro-toml.html#outputs"><code>outputs</code></a></td><td>List of strings</td><td>None, so only the logs are kept</td><td>The files and directories to keep from each container</td></tr>
 <tr><td><a href="reference/../repo/maestro-toml.html#outputs_layout"><code>outputs_layout</code></a></td><td><code>"per-line"</code> or <code>"shared"</code></td><td><code>"per-line"</code></td><td>Whether each line's outputs go in a directory of their own or all into one tree for the run</td></tr>
@@ -3731,7 +3733,7 @@ introduces the keys one at a time, and this page is the lookup table.</p>
 </div>
 <h2 id="limits-1"><a class="header" href="#limits-1">Limits</a></h2>
 <div class="table-wrapper"><table><thead><tr><th>What</th><th>Limit</th></tr></thead><tbody>
-<tr><td>Lines in a run, from <code>parameters</code> and the generator together</td><td>5000</td></tr>
+<tr><td>Lines in a run, from <code>lines</code> and the generator together</td><td>5000</td></tr>
 <tr><td><code>cpus</code></td><td>1 to 1024</td></tr>
 <tr><td><code>memory</code></td><td>6 to 16777216 MB</td></tr>
 <tr><td><code>env</code>, all names and values together</td><td>64 KiB</td></tr>
@@ -3752,7 +3754,7 @@ administrator can set others, and <code>maestro settings</code> shows them as
 <code>memory</code> than any machine it may use has for lines, even with nothing else
 running there.</p>
 <h2 id="how-a-line-is-split-into-words"><a class="header" href="#how-a-line-is-split-into-words">How a line is split into words</a></h2>
-<p>Maestro splits each line of <code>parameters</code>, and each string a generator
+<p>Maestro splits each line of <code>lines</code>, and each string a generator
 yields, at spaces and tabs. No shell is involved.</p>
 <div class="table-wrapper"><table><thead><tr><th>Written</th><th>Meaning</th></tr></thead><tbody>
 <tr><td><code>'two words'</code></td><td>One argument. Everything inside single quotes is taken as written.</td></tr>
@@ -3769,7 +3771,7 @@ for the lines it yields, within the same limits.
 <a href="reference/../repo/generator.html#lines-that-need-different-settings">Lines that need different settings</a>
 shows how.</p>
 <h2 id="a-file-with-every-key"><a class="header" href="#a-file-with-every-key">A file with every key</a></h2>
-<pre><code class="language-toml">parameters = [
+<pre><code class="language-toml">lines = [
   "--seed 1 results/",
   "--seed 2 results/",
 ]
@@ -3788,7 +3790,7 @@ dockerfile     = "docker/Dockerfile"
 </code></pre>
 <h2 id="errors"><a class="header" href="#errors">Errors</a></h2>
 <p>An unknown key fails the build and lists the keys Maestro knows:</p>
-<pre><code class="language-text">maestro.toml: unknown key "paramters" (known: machines, parameters, generator, dockerfile, outputs, outputs_layout, outputs_every, network, cpus, memory, env, time, retries)
+<pre><code class="language-text">maestro.toml: unknown key "paramters" (known: lines, machines, generator, dockerfile, outputs, outputs_layout, outputs_every, network, cpus, memory, env, time, retries)
 </code></pre>
 <p>The other messages name the key and the value at fault, as these do:</p>
 <pre><code class="language-text">maestro.toml: cpus is 0; give between 1 and 1024 cores
@@ -4003,7 +4005,7 @@ terminal.</p>
 <tr><td>Build</td><td>The result of <code>maestro build &lt;repo&gt;</code>, which clones a repository at one commit and builds a container image from it. A build has a number, written <code>#12</code>. The build also reads <code>maestro.toml</code> and computes the lines, so every run of a build has the same lines.</td><td><a href="reference/../use/builds.html">Builds and images</a></td></tr>
 <tr><td>Image</td><td>What a build makes: your program and everything it needs, ready to start as a container. You keep 10 at a time unless your administrator set another number. When a new build needs room, the image you ran least recently is removed.</td><td><a href="reference/../use/builds.html#how-many-images-you-keep">How many images you keep</a></td></tr>
 <tr><td>Run</td><td>The result of <code>maestro run &lt;build&gt;</code>, which runs a build's image on the machines. A run has a number of its own, written <code>run 31</code>. Build numbers and run numbers count separately. If your administrator set a number of days, a run expires that many days after its last line ended, and Maestro deletes it with its files, unless you kept it with <code>maestro runs keep</code>.</td><td><a href="reference/../use/runs.html">Runs and lines</a></td></tr>
-<tr><td>Line</td><td>One container of a run. <code>maestro.toml</code> lists lines of parameters and can name a generator that computes more. A run starts one container for each line, with the line's words in place of the image's <code>CMD</code>. Without a <code>maestro.toml</code>, a run is one line that runs the image's own command. A run has at most 5000 lines.</td><td><a href="reference/../repo/maestro-toml.html#parameters"><code>parameters</code></a></td></tr>
+<tr><td>Line</td><td>One container of a run. <code>maestro.toml</code> lists lines and can name a generator that computes more. A run starts one container for each line, with the line's words in place of the image's <code>CMD</code>. Without a <code>maestro.toml</code>, a run is one line that runs the image's own command. A run has at most 5000 lines.</td><td><a href="reference/../repo/maestro-toml.html#parameters"><code>parameters</code></a></td></tr>
 <tr><td>Retry</td><td>A run that <code>maestro runs retry</code> made from some lines of an earlier run of the same build. Each line keeps its number, so a retry's lines can skip numbers.</td><td><a href="reference/../use/runs.html#running-lines-again">Running lines again</a></td></tr>
 <tr><td>Generator</td><td>A Python script in the repository whose <code>genvrs</code> function yields lines.</td><td><a href="reference/../repo/generator.html">Generating lines with Python</a></td></tr>
 <tr><td>Outputs</td><td>The files <code>maestro.toml</code> names, copied out of each container when it ends. They are kept beside what the container printed, <code>stdout.log</code> and <code>stderr.log</code>. <code>maestro runs get</code> downloads all of it.</td><td><a href="reference/../use/results.html">What a line leaves behind</a></td></tr>

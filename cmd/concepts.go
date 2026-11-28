@@ -23,7 +23,7 @@ RUN
   build, and ` + "`maestro runs show`" + ` takes a run.
 
 LINE
-  The repo's maestro.toml lists lines of parameters (and may name a
+  The repo's maestro.toml lists lines (and may name a
   generator that yields more). A run starts one container for each line, with
   that line's arguments. Without a maestro.toml, a run is a single line that
   runs the image's own command. ` + "`maestro runs show <run>`" + ` shows each line,

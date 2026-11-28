@@ -189,7 +189,7 @@ container, the image's own command, 1 core, 512 MB, any machine, no files.
 A line runs for as long as the server lets it, a week unless your
 administrator set another limit.</p>
 <p>This is the template's file, with its comments removed:</p>
-<pre><code class="language-toml">parameters = [
+<pre><code class="language-toml">lines = [
   "-t 10 out.txt",
   "-t 20 --label 'long run' out.txt",
 ]
@@ -202,7 +202,7 @@ them, push the change and build again, or
 <a href="local-files.html">send the file with a run</a>.</p>
 <p>The sections below add one key at a time. Each can be tried on your copy of
 the template: edit, push, and <code>maestro build &lt;your copy&gt; --watch</code>.</p>
-<h2 id="parameters"><a class="header" href="#parameters"><code>parameters</code></a></h2>
+<h2 id="lines"><a class="header" href="#lines"><code>lines</code></a></h2>
 <p>Each string is one line, and a run starts one container for each line. The
 line's words replace the image's <code>CMD</code>, so the program receives them as its
 arguments. The template's two lines start these two containers:</p>
@@ -215,7 +215,7 @@ reaches the program as one argument. Nothing else is special, because no
 shell runs the line. A <code>$HOME</code> or a <code>*</code> reaches the program as typed. A
 program that needs a shell can be a shell script.</p>
 <p>Add a third line, and the next build says <code>3 lines</code>:</p>
-<pre><code class="language-toml">parameters = [
+<pre><code class="language-toml">lines = [
   "-t 10 out.txt",
   "-t 20 --label 'long run' out.txt",
   "-t 5 --label quick out.txt",
@@ -223,6 +223,8 @@ program that needs a shell can be a shell script.</p>
 </code></pre>
 <p>A run has at most 5000 lines. When a list gets long or follows a pattern, a
 <a href="generator.html">generator</a> can compute it.</p>
+<p><code>lines</code> was called <code>parameters</code> before. Maestro still reads a
+<code>maestro.toml</code> that says <code>parameters</code>, and refuses one that has both.</p>
 <h2 id="outputs"><a class="header" href="#outputs"><code>outputs</code></a></h2>
 <pre><code class="language-toml">outputs = ["out.txt", "results/", "plots/summary.png"]
 </code></pre>
@@ -345,14 +347,14 @@ repository and must stay inside it. The root remains the build's context, so
 <pre><code class="language-toml">generator = "genvrs.py"
 </code></pre>
 <p>This names a Python script in the repository that computes lines. They come
-after the lines of <code>parameters</code>, and the script can give each of its lines
+after the lines of <code>lines</code>, and the script can give each of its lines
 its own <code>cpus</code>, <code>memory</code>, <code>env</code>, <code>outputs</code>, <code>time</code> and <code>retries</code>. The
 <a href="generator.html">next chapter</a> is about it.</p>
 <h2 id="when-the-file-is-wrong"><a class="header" href="#when-the-file-is-wrong">When the file is wrong</a></h2>
 <p>An invalid <code>maestro.toml</code> fails the build, and the last lines of the build
 log say why. A misspelt key is an error too, so that a typo isn't silently
 ignored:</p>
-<pre><code class="language-text">maestro.toml: unknown key "paramters" (known: machines, parameters, generator, dockerfile, outputs, outputs_layout, outputs_every, cpus, memory, env, time, retries)
+<pre><code class="language-text">maestro.toml: unknown key "paramters" (known: lines, machines, generator, dockerfile, outputs, outputs_layout, outputs_every, network, cpus, memory, env, time, retries)
 </code></pre>
 <p><a href="../reference/maestro-toml.html">maestro.toml keys</a> lists every key with its
 default and its limits on one page.</p>

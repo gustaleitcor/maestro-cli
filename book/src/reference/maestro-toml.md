@@ -8,7 +8,7 @@ introduces the keys one at a time, and this page is the lookup table.
 
 | Key | Type | Default | What it sets |
 | --- | --- | --- | --- |
-| [`parameters`](../repo/maestro-toml.md#parameters) | List of strings | One line that runs the image's own `CMD` | The lines of a run. Each string becomes the arguments of one container. |
+| [`lines`](../repo/maestro-toml.md#lines) | List of strings | One line that runs the image's own `CMD` | The lines of a run. Each string becomes the arguments of one container. |
 | [`generator`](../repo/maestro-toml.md#generator) | String | None | A Python script in the repository whose `genvrs` function yields more lines |
 | [`outputs`](../repo/maestro-toml.md#outputs) | List of strings | None, so only the logs are kept | The files and directories to keep from each container |
 | [`outputs_layout`](../repo/maestro-toml.md#outputs_layout) | `"per-line"` or `"shared"` | `"per-line"` | Whether each line's outputs go in a directory of their own or all into one tree for the run |
@@ -26,7 +26,7 @@ introduces the keys one at a time, and this page is the lookup table.
 
 | What | Limit |
 | --- | --- |
-| Lines in a run, from `parameters` and the generator together | 5000 |
+| Lines in a run, from `lines` and the generator together | 5000 |
 | `cpus` | 1 to 1024 |
 | `memory` | 6 to 16777216 MB |
 | `env`, all names and values together | 64 KiB |
@@ -49,7 +49,7 @@ running there.
 
 ## How a line is split into words
 
-Maestro splits each line of `parameters`, and each string a generator
+Maestro splits each line of `lines`, and each string a generator
 yields, at spaces and tabs. No shell is involved.
 
 | Written | Meaning |
@@ -72,7 +72,7 @@ shows how.
 ## A file with every key
 
 ```toml
-parameters = [
+lines = [
   "--seed 1 results/",
   "--seed 2 results/",
 ]
@@ -95,7 +95,7 @@ dockerfile     = "docker/Dockerfile"
 An unknown key fails the build and lists the keys Maestro knows:
 
 ```text
-maestro.toml: unknown key "paramters" (known: machines, parameters, generator, dockerfile, outputs, outputs_layout, outputs_every, network, cpus, memory, env, time, retries)
+maestro.toml: unknown key "paramters" (known: lines, machines, generator, dockerfile, outputs, outputs_layout, outputs_every, network, cpus, memory, env, time, retries)
 ```
 
 The other messages name the key and the value at fault, as these do:

@@ -21,7 +21,7 @@ and capacity.
 
 | File | What it shows |
 | --- | --- |
-| `maestro.toml` | Two lines of `parameters`, a `generator`, `cpus`, `memory`, `time`, `retries`, an `env` variable, and `outputs_layout = "shared"` for one `results/` folder |
+| `maestro.toml` | Two `lines`, a `generator`, `cpus`, `memory`, `time`, `retries`, an `env` variable, and `outputs_layout = "shared"` for one `results/` folder |
 | `genvrs.py` | Reads every file in `instances/` and yields three lines for each, with the capacity scaled by 0.25, 0.5 and 2 |
 | `main.py` | Solves one instance, with as many solver threads as `MAESTRO_CPUS` says, and stops searching before `MAESTRO_TIME` runs out |
 | `requirements.txt` | The solver, installed by the Dockerfile |
@@ -52,7 +52,7 @@ run, and `maestro runs get` puts them all in `<run>/shared/results/`. Each
 line's logs stay in `<run>/<line>/`. The names differ by instance and
 capacity, so no line overwrites another's.
 
-With three instance files, a run has eleven lines: two from `parameters` and
+With three instance files, a run has eleven lines: two from `lines` and
 nine from the generator.
 
 ## `stress`: a thousand lines

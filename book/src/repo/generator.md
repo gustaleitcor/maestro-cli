@@ -4,7 +4,7 @@ Writing lines by hand works for a few of them. A grid of parameters, or one
 line for each instance file, is easier to compute. A generator is a Python
 script in the repository that defines a function called `genvrs`. Every
 string the function yields becomes one line, split into words the same way a
-line of [`parameters`](maestro-toml.md#parameters) is.
+line of [`lines`](maestro-toml.md#lines) is.
 
 ## Turn on the template's generator
 
@@ -33,8 +33,8 @@ Push and build. The build log now counts five containers:
 Read maestro.toml: 5 lines (3 from genvrs.py) on any machine, with 1 core and 512 MB each, keeping out.txt.
 ```
 
-The two lines of `parameters` come first, then the three the generator
-yielded. If you delete `parameters`, the generator's lines are the whole run.
+The two `lines` of `maestro.toml` come first, then the three the generator
+yielded. If you delete `lines`, the generator's lines are the whole run.
 
 ## A grid of parameters
 
@@ -128,7 +128,7 @@ The build fails, and the log says why, when the script:
 - yields nothing
 - yields something that isn't a string
 - brings the run to more than 5000 lines (or the server's `lines per run`),
-  counting those of `parameters`
+  counting those of `lines`
 - sets a `Config` attribute to a value `maestro.toml` wouldn't accept, or
   sets one that isn't a setting
 

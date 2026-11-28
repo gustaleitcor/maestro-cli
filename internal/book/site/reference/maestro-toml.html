@@ -185,7 +185,7 @@ in it are optional. <a href="../repo/maestro-toml.html">maestro.toml: how the im
 introduces the keys one at a time, and this page is the lookup table.</p>
 <h2 id="the-keys"><a class="header" href="#the-keys">The keys</a></h2>
 <div class="table-wrapper"><table><thead><tr><th>Key</th><th>Type</th><th>Default</th><th>What it sets</th></tr></thead><tbody>
-<tr><td><a href="../repo/maestro-toml.html#parameters"><code>parameters</code></a></td><td>List of strings</td><td>One line that runs the image's own <code>CMD</code></td><td>The lines of a run. Each string becomes the arguments of one container.</td></tr>
+<tr><td><a href="../repo/maestro-toml.html#lines"><code>lines</code></a></td><td>List of strings</td><td>One line that runs the image's own <code>CMD</code></td><td>The lines of a run. Each string becomes the arguments of one container.</td></tr>
 <tr><td><a href="../repo/maestro-toml.html#generator"><code>generator</code></a></td><td>String</td><td>None</td><td>A Python script in the repository whose <code>genvrs</code> function yields more lines</td></tr>
 <tr><td><a href="../repo/maestro-toml.html#outputs"><code>outputs</code></a></td><td>List of strings</td><td>None, so only the logs are kept</td><td>The files and directories to keep from each container</td></tr>
 <tr><td><a href="../repo/maestro-toml.html#outputs_layout"><code>outputs_layout</code></a></td><td><code>"per-line"</code> or <code>"shared"</code></td><td><code>"per-line"</code></td><td>Whether each line's outputs go in a directory of their own or all into one tree for the run</td></tr>
@@ -202,7 +202,7 @@ introduces the keys one at a time, and this page is the lookup table.</p>
 </div>
 <h2 id="limits"><a class="header" href="#limits">Limits</a></h2>
 <div class="table-wrapper"><table><thead><tr><th>What</th><th>Limit</th></tr></thead><tbody>
-<tr><td>Lines in a run, from <code>parameters</code> and the generator together</td><td>5000</td></tr>
+<tr><td>Lines in a run, from <code>lines</code> and the generator together</td><td>5000</td></tr>
 <tr><td><code>cpus</code></td><td>1 to 1024</td></tr>
 <tr><td><code>memory</code></td><td>6 to 16777216 MB</td></tr>
 <tr><td><code>env</code>, all names and values together</td><td>64 KiB</td></tr>
@@ -223,7 +223,7 @@ administrator can set others, and <code>maestro settings</code> shows them as
 <code>memory</code> than any machine it may use has for lines, even with nothing else
 running there.</p>
 <h2 id="how-a-line-is-split-into-words"><a class="header" href="#how-a-line-is-split-into-words">How a line is split into words</a></h2>
-<p>Maestro splits each line of <code>parameters</code>, and each string a generator
+<p>Maestro splits each line of <code>lines</code>, and each string a generator
 yields, at spaces and tabs. No shell is involved.</p>
 <div class="table-wrapper"><table><thead><tr><th>Written</th><th>Meaning</th></tr></thead><tbody>
 <tr><td><code>'two words'</code></td><td>One argument. Everything inside single quotes is taken as written.</td></tr>
@@ -240,7 +240,7 @@ for the lines it yields, within the same limits.
 <a href="../repo/generator.html#lines-that-need-different-settings">Lines that need different settings</a>
 shows how.</p>
 <h2 id="a-file-with-every-key"><a class="header" href="#a-file-with-every-key">A file with every key</a></h2>
-<pre><code class="language-toml">parameters = [
+<pre><code class="language-toml">lines = [
   "--seed 1 results/",
   "--seed 2 results/",
 ]
@@ -259,7 +259,7 @@ dockerfile     = "docker/Dockerfile"
 </code></pre>
 <h2 id="errors"><a class="header" href="#errors">Errors</a></h2>
 <p>An unknown key fails the build and lists the keys Maestro knows:</p>
-<pre><code class="language-text">maestro.toml: unknown key "paramters" (known: machines, parameters, generator, dockerfile, outputs, outputs_layout, outputs_every, network, cpus, memory, env, time, retries)
+<pre><code class="language-text">maestro.toml: unknown key "paramters" (known: lines, machines, generator, dockerfile, outputs, outputs_layout, outputs_every, network, cpus, memory, env, time, retries)
 </code></pre>
 <p>The other messages name the key and the value at fault, as these do:</p>
 <pre><code class="language-text">maestro.toml: cpus is 0; give between 1 and 1024 cores

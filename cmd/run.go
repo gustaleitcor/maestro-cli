@@ -17,7 +17,7 @@ var runCmd = &cobra.Command{
 	Use:   "run <build>",
 	Short: "Run the image of one of your builds on the machines",
 	Long: `Queues a run of a build's image. The run starts one container for each
-line of parameters in the repository's maestro.toml, and one for each line
+line in the repository's maestro.toml, and one for each line
 its generator yielded when the image was built, on the machines maestro.toml
 names. Without a maestro.toml, one container runs the image's own command.
 
