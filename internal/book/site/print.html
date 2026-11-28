@@ -2545,10 +2545,16 @@ assigned.</p>
 <p>The objective has three parts.</p>
 <div class="table-wrapper"><table><thead><tr><th>Part</th><th>What it is</th></tr></thead><tbody>
 <tr><td>F</td><td>The mean time from a run's submission to the end of its last line</td></tr>
-<tr><td>Φ_J</td><td>The gap between the largest and the smallest dominant share, among users who have unfinished lines, averaged over time</td></tr>
-<tr><td>Φ_O</td><td>The fraction of the machines that is idle while some line waits, averaged over time</td></tr>
+<tr><td>Φ_J</td><td>Within each group, the gap between the largest and the smallest dominant share of the group's users who have unfinished lines. The largest gap among the groups is averaged over the time some line waits.</td></tr>
+<tr><td>Φ_O</td><td>The fraction of the machines that is idle, averaged over the time some line waits</td></tr>
 </tbody></table>
 </div>
+<p>A user's dominant share here counts the lines that are running. The
+scheduler's share also counts the lines assigned to a machine, because
+they hold their place there. Φ_J measures what users actually run. A group
+with only one user who has unfinished lines has no gap, because the gaps
+between groups are what an administrator set up. When no line ever waited,
+both are 0.</p>
 <p><code>-lambda-j</code> and <code>-lambda-o</code> say how much time one whole unit of Φ_J and of
 Φ_O is worth.</p>
 <p>For an export, <code>sim evaluate</code> also reports how much the run time of the
