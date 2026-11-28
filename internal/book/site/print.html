@@ -2298,7 +2298,10 @@ the user the engine runs as may not be allowed to read the journal, and the
 logs would come back empty.</p>
 <h3 id="collecting-results"><a class="header" href="#collecting-results">Collecting results</a></h3>
 <p>When a container ends, orq takes back its logs and outputs and then removes
-it.</p>
+it. While a machine has lines running, orq listens over a second SSH
+connection for the engine's events, so it hears of a container that ended
+at once. It also checks every running container every 5 seconds, which
+catches an ending it missed while the events were cut off.</p>
 <h3 id="sweeping"><a class="header" href="#sweeping">Sweeping</a></h3>
 <p>orq sweeps each machine when it starts, every 10 minutes, and whenever an
 image is removed.</p>

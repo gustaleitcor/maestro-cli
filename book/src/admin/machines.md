@@ -111,7 +111,10 @@ logs would come back empty.
 ### Collecting results
 
 When a container ends, orq takes back its logs and outputs and then removes
-it.
+it. While a machine has lines running, orq listens over a second SSH
+connection for the engine's events, so it hears of a container that ended
+at once. It also checks every running container every 5 seconds, which
+catches an ending it missed while the events were cut off.
 
 ### Sweeping
 
