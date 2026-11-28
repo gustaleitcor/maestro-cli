@@ -263,13 +263,12 @@ turn.</p>
 <p>The <code>share</code> setting chooses how a user's share is measured.</p>
 <div class="table-wrapper"><table><thead><tr><th>Measure</th><th>A user's share is</th></tr></thead><tbody>
 <tr><td><code>drf</code></td><td>The dominant share now. Take the cores the user's lines hold as a fraction of the cores the machines have for lines, and the same for memory. The share is the larger of the two fractions (Ghodsi et al., 2011).</td></tr>
-<tr><td><code>weighted-drf</code></td><td>As <code>drf</code>, with each fraction divided by the user's weight for that resource. An administrator sets the weights for each user, and a user without any has 1 for both.</td></tr>
 <tr><td><code>asset</code></td><td>The two fractions added together. It is there for comparison only, because it lacks the sharing-incentive property that <code>drf</code> has.</td></tr>
 <tr><td><code>decay</code></td><td>The dominant share of what the user's lines have used in the past. Usage counts half as much after each half-life, which is a week unless <code>half_life_hours</code> says otherwise. Slurm's fair-share works this way.</td></tr>
 <tr><td><code>window</code></td><td>The dominant share of what the user's lines used over the last <code>window_hours</code>, every hour in it counting the same and nothing before it. The default is 485 hours, about 20 days, which is 2h/ln 2 for the default half-life: what was used is then on average as old as under <code>decay</code>.</td></tr>
 </tbody></table>
 </div>
-<p>For <code>drf</code>, <code>weighted-drf</code> and <code>asset</code>, the lines a user holds are those that
+<p>For <code>drf</code> and <code>asset</code>, the lines a user holds are those that
 are assigned, starting or running.</p>
 <p>Suppose the machines of the lab in the example have 32 cores and 96 GB for
 lines in total, and the measure is <code>drf</code>. Ada's lines hold 12 cores and
@@ -304,7 +303,6 @@ waiting horizon            60 min
 share measure              drf
 half-life                  168 h
 seed (siro, machine draw)  0
-user weights               everyone 1
 </code></pre>
 <p>The three rows after the limits in <code>maestro settings</code> are the <code>user</code>,
 <code>dispatcher</code> and <code>machine</code> policies, in that order.

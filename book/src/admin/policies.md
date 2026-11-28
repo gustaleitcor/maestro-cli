@@ -38,13 +38,7 @@ that makes `siro` and the draw of a machine repeat.
 ### Fairness
 
 This section holds the share measure, the four weights of the score, the
-waiting horizon in minutes and the half-life in hours.
-
-It also holds the user weights that `weighted-drf` divides by. Add a row
-for each user who should count differently from the rest, with the user's
-number and a weight for cores and for memory. Everyone without a row has 1
-for both. `maestro queue` shows an administrator each user's number, as in
-`Ada #7`.
+waiting horizon in minutes, the half-life in hours and the window in hours.
 
 ### Limits
 

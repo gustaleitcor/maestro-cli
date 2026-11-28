@@ -11,8 +11,7 @@ import (
 
 func TestWriteSettings(t *testing.T) {
 	var out bytes.Buffer
-	s := &maestroapi.Settings{ImagesPerUser: 10, Scheduler: &maestroapi.Scheduler{User: "fifo", Dispatcher: "pq", Machine: "fifo", Depth: 3, Share: "decay", HalfLifeHours: 168,
-		Weights: []maestroapi.UserWeight{{User: 7, CPUs: 2, Memory: 1}}}}
+	s := &maestroapi.Settings{ImagesPerUser: 10, Scheduler: &maestroapi.Scheduler{User: "fifo", Dispatcher: "pq", Machine: "fifo", Depth: 3, Share: "decay", HalfLifeHours: 168}}
 	if err := writeSettings(&out, s); err != nil {
 		t.Fatal(err)
 	}
@@ -49,10 +48,13 @@ func TestWriteSettings(t *testing.T) {
 	out.Reset()
 	s.UserMaxCPUs = 0
 	writeSettings(&out, s)
-	for _, want := range []string{"among a group's heads", "pq", "decay", "168 h", "user 7: 2 cpu, 1 memory"} {
+	for _, want := range []string{"among a group's heads", "pq", "decay", "168 h"} {
 		if !strings.Contains(out.String(), want) {
 			t.Errorf("settings lack %q:\n%s", want, out.String())
 		}
+	}
+	if strings.Contains(out.String(), "user weights") {
+		t.Errorf("user weights are gone:\n%s", out.String())
 	}
 	if strings.Contains(out.String(), "staged") {
 		t.Errorf("settings without staging speak of it:\n%s", out.String())

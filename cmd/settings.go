@@ -57,13 +57,6 @@ func writeSettings(out io.Writer, s *maestroapi.Settings) error {
 	}
 	fmt.Fprintf(w, "runs kept\t%s\n", kept)
 	if c := s.Scheduler; c != nil {
-		var weights []string
-		for _, u := range c.Weights {
-			weights = append(weights, fmt.Sprintf("user %d: %g cpu, %g memory", u.User, u.CPUs, u.Memory))
-		}
-		if len(weights) == 0 {
-			weights = []string{"everyone 1"}
-		}
 		policies := [][2]string{
 			{"a user's head", c.User},
 			{"among a group's heads", c.Dispatcher},
@@ -92,7 +85,6 @@ func writeSettings(out io.Writer, s *maestroapi.Settings) error {
 			{"half-life", fmt.Sprintf("%g h", c.HalfLifeHours)},
 			{"window", window(c.WindowHours)},
 			{"seed (siro, machine draw)", fmt.Sprint(c.Seed)},
-			{"user weights", strings.Join(weights, "; ")},
 		}...) {
 			fmt.Fprintf(w, "%s\t%s\n", row[0], row[1])
 		}

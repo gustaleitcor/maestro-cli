@@ -263,15 +263,8 @@ type Scheduler struct {
 	Share          string  `json:"share"`
 	HalfLifeHours  float64 `json:"half_life_hours"`
 	// WindowHours is 0 from a server from before the window.
-	WindowHours float64      `json:"window_hours,omitempty"`
-	Seed        uint64       `json:"seed"`
-	Weights     []UserWeight `json:"weights"`
-}
-
-type UserWeight struct {
-	User   int64   `json:"user_id"`
-	CPUs   float64 `json:"cpus"`
-	Memory float64 `json:"memory"`
+	WindowHours float64 `json:"window_hours,omitempty"`
+	Seed        uint64  `json:"seed"`
 }
 
 // Machine is a host containers can run on. Status is ready when
