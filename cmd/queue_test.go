@@ -50,4 +50,3 @@ func TestWriteQueue(t *testing.T) {
 		t.Errorf("a caller at the ceiling isn't told: %q", out.String())
 	}
 }
-

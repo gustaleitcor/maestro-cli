@@ -145,10 +145,13 @@ type Run struct {
 	// server from before.
 	SentFiles []SentFile `json:"sent_files,omitempty"`
 	// BuildSentFiles are those sent to its build, with the SHA-256 of each.
-	BuildSentFiles []SentFile     `json:"build_sent_files,omitempty"`
-	Lines          map[string]int `json:"lines"`
-	CreatedAt      time.Time      `json:"created_at"`
-	Detail         []RunLine      `json:"line_detail"`
+	BuildSentFiles []SentFile `json:"build_sent_files,omitempty"`
+	// BuildFiles are the Dockerfile, maestro.toml and generator its build
+	// was made with, by their paths, with the SHA-256 of each.
+	BuildFiles []SentFile     `json:"build_files,omitempty"`
+	Lines      map[string]int `json:"lines"`
+	CreatedAt  time.Time      `json:"created_at"`
+	Detail     []RunLine      `json:"line_detail"`
 
 	// RetryOf is the run whose lines it runs again; 0 for a run of its own.
 	RetryOf int64 `json:"retry_of,omitempty"`
@@ -605,10 +608,15 @@ func RunLogs(ctx context.Context, maestroKey string, id, line int64, opts LogOpt
 	return download(ctx, maestroKey, path, w)
 }
 
-// RunSent writes the content of a file sent from the CLI that a run's lines
-// came from to w: the run's own, or else its build's.
-func RunSent(ctx context.Context, maestroKey string, id int64, name string, w io.Writer) error {
-	return download(ctx, maestroKey, runPath(id)+"/sent/"+url.PathEscape(name), w)
+// RunSource writes a file a run was made with to w, by its path: one sent
+// to the run, or else the Dockerfile, maestro.toml or generator its build
+// kept.
+func RunSource(ctx context.Context, maestroKey string, id int64, path string, w io.Writer) error {
+	segments := strings.Split(path, "/")
+	for i, s := range segments {
+		segments[i] = url.PathEscape(s)
+	}
+	return download(ctx, maestroKey, runPath(id)+"/source/"+strings.Join(segments, "/"), w)
 }
 
 func DownloadRunFile(ctx context.Context, maestroKey string, id, line int64, file string, w io.Writer) error {

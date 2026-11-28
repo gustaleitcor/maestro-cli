@@ -54,6 +54,8 @@ line's container ran with:
   from
 - the images the Dockerfile started from, with their digests, which stay
   after the build's image is removed
+- the Dockerfile, `maestro.toml` and generator its build was made with,
+  each a link that opens the copy the build kept
 - when it was queued, assigned, started and finished, and how long
   it waited and ran
 

@@ -149,19 +149,21 @@ A deleted run still has its record, without its logs and files.`,
 	RunE:              runRunsRecord,
 }
 
-var runsSentCmd = &cobra.Command{
-	Use:   "sent <run> <file>",
-	Short: "Print a file you sent with maestro run or maestro build",
-	Long: `Prints a file sent from your computer that a run's lines came from:
-maestro.toml, the generator or the Dockerfile, sent with -c, -g or -f. The
-run's own comes first, and then its build's. Name the file as the repository
-would: maestro.toml, the generator's name, or Dockerfile. maestro runs show
-lists what a run was sent, with the SHA-256 of each.`,
-	Example: `  maestro runs sent 31 maestro.toml
-  maestro runs sent 31 genvrs.py > genvrs.py`,
+var runsSourceCmd = &cobra.Command{
+	Use:   "source <run> <file>",
+	Short: "Print the Dockerfile, maestro.toml or generator a run was made with",
+	Long: `Prints a file a run was made with, as the server kept it: the
+Dockerfile, maestro.toml and generator its build used, from the repository
+or sent with maestro build -c, -g or -f, or a maestro.toml or generator sent
+to the run itself with maestro run -c or -g, which comes first. Name the
+file by its path in the repository. maestro runs show lists them, with the
+SHA-256 of each.`,
+	Example: `  maestro runs source 31 maestro.toml
+  maestro runs source 31 docker/Dockerfile
+  maestro runs source 31 genvrs.py > genvrs.py`,
 	Args:              cobra.ExactArgs(2),
 	ValidArgsFunction: completeRuns,
-	RunE:              runRunsSent,
+	RunE:              runRunsSource,
 }
 
 var runsCancelCmd = &cobra.Command{
@@ -254,7 +256,7 @@ func init() {
 	rootCmd.AddCommand(runsCmd)
 	addYesFlag(runsRmCmd)
 	runsKeepCmd.Flags().BoolVar(&runsKeepOff, "off", false, "let the run expire again")
-	runsCmd.AddCommand(runsListCmd, runsShowCmd, runsLogsCmd, runsGetCmd, runsRecordCmd, runsSentCmd, runsCancelCmd, runsRetryCmd, runsKeepCmd, runsRmCmd)
+	runsCmd.AddCommand(runsListCmd, runsShowCmd, runsLogsCmd, runsGetCmd, runsRecordCmd, runsSourceCmd, runsCancelCmd, runsRetryCmd, runsKeepCmd, runsRmCmd)
 }
 
 // addWatchFlags gives a command --watch and --interval, for whatever ends
@@ -559,6 +561,13 @@ func writeRunShow(out io.Writer, run *maestroapi.Run, onlyFailed bool) error {
 			}
 		}
 	}
+	if len(run.BuildFiles) > 0 {
+		var names []string
+		for _, f := range run.BuildFiles {
+			names = append(names, f.Name)
+		}
+		fmt.Fprintln(out, dimStyle.Render(fmt.Sprintf("Made with %s; `maestro runs source %d <file>` prints one.", strings.Join(names, ", "), run.ID)))
+	}
 	if len(run.BuildSentFiles) > 0 {
 		var names []string
 		for _, f := range run.BuildSentFiles {
@@ -693,12 +702,12 @@ func runRunsRecord(cmd *cobra.Command, args []string) error {
 	return err
 }
 
-func runRunsSent(cmd *cobra.Command, args []string) error {
+func runRunsSource(cmd *cobra.Command, args []string) error {
 	id, err := parseID(args[0], "run")
 	if err != nil {
 		return err
 	}
-	return maestroapi.RunSent(cmd.Context(), maestroKey, id, args[1], os.Stdout)
+	return maestroapi.RunSource(cmd.Context(), maestroKey, id, args[1], os.Stdout)
 }
 
 func runRunsLogs(cmd *cobra.Command, args []string) error {

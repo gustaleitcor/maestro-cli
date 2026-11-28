@@ -296,6 +296,13 @@ func TestWriteRunShow(t *testing.T) {
 		t.Errorf("sent files:\n%s", got)
 	}
 
+	// The files its build was made with, and how to print one.
+	out.Reset()
+	writeRunShow(&out, &maestroapi.Run{ID: 38, Status: "queued", BuildFiles: []maestroapi.SentFile{{Name: "Dockerfile"}, {Name: "maestro.toml"}, {Name: "genvrs.py"}}}, false)
+	if got := out.String(); !strings.Contains(got, "Made with Dockerfile, maestro.toml, genvrs.py; `maestro runs source 38 <file>` prints one.") {
+		t.Errorf("build files:\n%s", got)
+	}
+
 	// The files its build was sent, with their digests.
 	out.Reset()
 	writeRunShow(&out, &maestroapi.Run{ID: 37, Status: "queued", BuildSentFiles: []maestroapi.SentFile{{Name: "maestro.toml", SHA256: "cd34"}}}, false)

@@ -44,18 +44,21 @@ only the three files above.
 The lines of such a build or run don't come from the commit alone, so
 Maestro keeps the files you sent along with the commit. `maestro builds` and
 `maestro runs show` say which files you sent, and `maestro runs show` gives
-the SHA-256 of each. `maestro runs sent` prints one back, as the server got
-it:
+the SHA-256 of each.
+
+Every build also keeps a copy of the Dockerfile, `maestro.toml` and
+generator it used, from the repository or sent, by their paths in the
+repository. `maestro runs source` prints one back, as the server kept it:
 
 ```sh
-maestro runs sent 31 maestro.toml
-maestro runs sent 31 genvrs.py > genvrs.py
+maestro runs source 31 maestro.toml
+maestro runs source 31 genvrs.py > genvrs.py
 ```
 
-A run's own files come first, and then those of its build. `maestro runs
-show` lists both, and so does the run's record (`maestro runs record`),
-under `sent_files` and `build_sent_files`. For a file sent
-before Maestro kept what was sent, only the name is known.
+A file sent to the run itself comes first, and then its build's. The run's
+record (`maestro runs record`) lists them under `sent_files`,
+`build_sent_files` and `build_files`, and the Maestro page links to each
+from the run's details.
 
 What you send is checked the way a build checks the repository's files, and
 an invalid file fails the build or refuses the run. A file can be at most
