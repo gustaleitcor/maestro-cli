@@ -211,11 +211,22 @@ sudo systemctl daemon-reload
 <p>Then have the Podman user sign out of every session, or restart the
 machine, so that the user's systemd starts again with the new setting.
 <code>podman info</code> should now list <code>cpu</code> under <code>cgroupControllers</code>.</p>
+<h3 id="with-docker-instead-of-podman"><a class="header" href="#with-docker-instead-of-podman">With Docker instead of Podman</a></h3>
+<p>A machine can run Docker instead. orq speaks the same API to both, and
+works out which one answers from the version the socket reports. Give the
+Docker socket's path, usually <code>/var/run/docker.sock</code>, and use a user who may
+open it: one in the <code>docker</code> group, or the user a rootless Docker runs as,
+whose socket is <code>/run/user/&lt;uid&gt;/docker.sock</code>. Membership in the <code>docker</code>
+group is as good as root on that machine, so a rootless Docker or Podman is
+the safer choice.</p>
+<p>With Docker, orq asks Docker whether it can limit a container's cores, and
+leaves out the limit when it can't, as it does for Podman.</p>
 <h2 id="adding-it-to-maestro"><a class="header" href="#adding-it-to-maestro">Adding it to Maestro</a></h2>
 <p>On the Maestro page, open Admin › Machines and fill in:</p>
 <ul>
 <li>the host, the SSH port and the user</li>
-<li>the socket path, such as <code>/run/user/1000/podman/podman.sock</code></li>
+<li>the socket path, such as <code>/run/user/1000/podman/podman.sock</code>, or
+Docker's</li>
 <li>the private key</li>
 <li>how many cores and how much memory to keep back for the machine's own
 system</li>
@@ -245,9 +256,10 @@ stays on the machine for the next run.</p>
 <h3 id="starting-containers"><a class="header" href="#starting-containers">Starting containers</a></h3>
 <p>orq starts each container with the line's cores, memory and environment,
 and a limit on processes, which is <code>RUN_PIDS</code> and 512 by default.</p>
-<p>It always uses Podman's file log driver (<code>k8s-file</code>), whatever the machine's
-default is. Under journald, the user Podman runs as may not be allowed to
-read the journal, and the logs would come back empty.</p>
+<p>It always uses the engine's file log driver, <code>k8s-file</code> for Podman and
+<code>json-file</code> for Docker, whatever the machine's default is. Under journald,
+the user the engine runs as may not be allowed to read the journal, and the
+logs would come back empty.</p>
 <h3 id="collecting-results"><a class="header" href="#collecting-results">Collecting results</a></h3>
 <p>When a container ends, orq takes back its logs and outputs and then removes
 it.</p>

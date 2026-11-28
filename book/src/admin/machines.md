@@ -44,12 +44,26 @@ Then have the Podman user sign out of every session, or restart the
 machine, so that the user's systemd starts again with the new setting.
 `podman info` should now list `cpu` under `cgroupControllers`.
 
+### With Docker instead of Podman
+
+A machine can run Docker instead. orq speaks the same API to both, and
+works out which one answers from the version the socket reports. Give the
+Docker socket's path, usually `/var/run/docker.sock`, and use a user who may
+open it: one in the `docker` group, or the user a rootless Docker runs as,
+whose socket is `/run/user/<uid>/docker.sock`. Membership in the `docker`
+group is as good as root on that machine, so a rootless Docker or Podman is
+the safer choice.
+
+With Docker, orq asks Docker whether it can limit a container's cores, and
+leaves out the limit when it can't, as it does for Podman.
+
 ## Adding it to Maestro
 
 On the Maestro page, open Admin › Machines and fill in:
 
 - the host, the SSH port and the user
-- the socket path, such as `/run/user/1000/podman/podman.sock`
+- the socket path, such as `/run/user/1000/podman/podman.sock`, or
+  Docker's
 - the private key
 - how many cores and how much memory to keep back for the machine's own
   system
@@ -89,9 +103,10 @@ stays on the machine for the next run.
 orq starts each container with the line's cores, memory and environment,
 and a limit on processes, which is `RUN_PIDS` and 512 by default.
 
-It always uses Podman's file log driver (`k8s-file`), whatever the machine's
-default is. Under journald, the user Podman runs as may not be allowed to
-read the journal, and the logs would come back empty.
+It always uses the engine's file log driver, `k8s-file` for Podman and
+`json-file` for Docker, whatever the machine's default is. Under journald,
+the user the engine runs as may not be allowed to read the journal, and the
+logs would come back empty.
 
 ### Collecting results
 
