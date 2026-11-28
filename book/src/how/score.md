@@ -103,6 +103,7 @@ The `share` setting chooses how a user's share is measured.
 | `weighted-drf` | As `drf`, with each fraction divided by the user's weight for that resource. An administrator sets the weights for each user, and a user without any has 1 for both. |
 | `asset` | The two fractions added together. It is there for comparison only, because it lacks the sharing-incentive property that `drf` has. |
 | `decay` | The dominant share of what the user's lines have used in the past. Usage counts half as much after each half-life, which is a week unless `half_life_hours` says otherwise. Slurm's fair-share works this way. |
+| `window` | The dominant share of what the user's lines used over the last `window_hours`, every hour in it counting the same and nothing before it. The default is 485 hours, about 20 days, which is 2h/ln 2 for the default half-life: what was used is then on average as old as under `decay`. |
 
 For `drf`, `weighted-drf` and `asset`, the lines a user holds are those that
 are assigned, starting or running.

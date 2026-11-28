@@ -47,7 +47,7 @@ Without `-config`, every queue is FIFO. The names are the settings of
 | --- | --- |
 | Policies | `user`, `dispatcher`, `machine` |
 | Score | `cpu_weight`, `memory_weight`, `aging_weight`, `share_weight`, `horizon_minutes` |
-| Share | `share`, `half_life_hours` |
+| Share | `share`, `half_life_hours`, `window_hours` |
 | The machine queue and the draw | `depth`, `seed` |
 
 `-user-max-cpus` is the ceiling on the cores each user holds, as "Cores

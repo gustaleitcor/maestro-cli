@@ -87,6 +87,7 @@ func writeSettings(out io.Writer, s *maestroapi.Settings) error {
 			{"waiting horizon", fmt.Sprintf("%g min", c.HorizonMinutes)},
 			{"share measure", c.Share},
 			{"half-life", fmt.Sprintf("%g h", c.HalfLifeHours)},
+			{"window", window(c.WindowHours)},
 			{"seed (siro, machine draw)", fmt.Sprint(c.Seed)},
 			{"user weights", strings.Join(weights, "; ")},
 		}...) {
@@ -94,4 +95,12 @@ func writeSettings(out io.Writer, s *maestroapi.Settings) error {
 		}
 	}
 	return w.Flush()
+}
+
+// window is the sliding window's length, or - from a server without one.
+func window(hours float64) string {
+	if hours == 0 {
+		return "-"
+	}
+	return fmt.Sprintf("%g h", hours)
 }

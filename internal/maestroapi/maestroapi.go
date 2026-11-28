@@ -226,22 +226,24 @@ type Settings struct {
 // from before the three queues sends Select, Allocate and StagedCapacity
 // (per group) in place of Dispatcher.
 type Scheduler struct {
-	User           string       `json:"user"`
-	Dispatcher     string       `json:"dispatcher,omitempty"`
-	Machine        string       `json:"machine"`
-	Select         string       `json:"select,omitempty"`
-	Allocate       string       `json:"allocate,omitempty"`
-	StagedCapacity int          `json:"staged_capacity,omitempty"`
-	Depth          int          `json:"depth"`
-	CPUWeight      float64      `json:"cpu_weight"`
-	MemoryWeight   float64      `json:"memory_weight"`
-	AgingWeight    float64      `json:"aging_weight"`
-	ShareWeight    float64      `json:"share_weight"`
-	HorizonMinutes float64      `json:"horizon_minutes"`
-	Share          string       `json:"share"`
-	HalfLifeHours  float64      `json:"half_life_hours"`
-	Seed           uint64       `json:"seed"`
-	Weights        []UserWeight `json:"weights"`
+	User           string  `json:"user"`
+	Dispatcher     string  `json:"dispatcher,omitempty"`
+	Machine        string  `json:"machine"`
+	Select         string  `json:"select,omitempty"`
+	Allocate       string  `json:"allocate,omitempty"`
+	StagedCapacity int     `json:"staged_capacity,omitempty"`
+	Depth          int     `json:"depth"`
+	CPUWeight      float64 `json:"cpu_weight"`
+	MemoryWeight   float64 `json:"memory_weight"`
+	AgingWeight    float64 `json:"aging_weight"`
+	ShareWeight    float64 `json:"share_weight"`
+	HorizonMinutes float64 `json:"horizon_minutes"`
+	Share          string  `json:"share"`
+	HalfLifeHours  float64 `json:"half_life_hours"`
+	// WindowHours is 0 from a server from before the window.
+	WindowHours float64      `json:"window_hours,omitempty"`
+	Seed        uint64       `json:"seed"`
+	Weights     []UserWeight `json:"weights"`
 }
 
 type UserWeight struct {
