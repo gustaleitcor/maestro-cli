@@ -296,6 +296,13 @@ func TestWriteRunShow(t *testing.T) {
 		t.Errorf("sent files:\n%s", got)
 	}
 
+	// The files its build was sent, with their digests.
+	out.Reset()
+	writeRunShow(&out, &maestroapi.Run{ID: 37, Status: "queued", BuildSentFiles: []maestroapi.SentFile{{Name: "maestro.toml", SHA256: "cd34"}}}, false)
+	if got := out.String(); !strings.Contains(got, "Its build was made with your maestro.toml") || !strings.Contains(got, "maestro.toml  sha256 cd34") {
+		t.Errorf("build's sent files:\n%s", got)
+	}
+
 	// A run whose lines may reach the network says so.
 	yes := true
 	out.Reset()

@@ -560,6 +560,18 @@ func writeRunShow(out io.Writer, run *maestroapi.Run, onlyFailed bool) error {
 			}
 		}
 	}
+	if len(run.BuildSentFiles) > 0 {
+		var names []string
+		for _, f := range run.BuildSentFiles {
+			names = append(names, f.Name)
+		}
+		fmt.Fprintln(out, dimStyle.Render(fmt.Sprintf("Its build was made with your %s, not the repository's.", strings.Join(names, ", "))))
+		for _, f := range run.BuildSentFiles {
+			if f.SHA256 != "" {
+				fmt.Fprintln(out, dimStyle.Render(fmt.Sprintf("  %s  sha256 %s", f.Name, f.SHA256)))
+			}
+		}
+	}
 	if run.Network != nil && *run.Network {
 		fmt.Fprintln(out, dimStyle.Render("Its lines may reach the network (network = true)."))
 	}

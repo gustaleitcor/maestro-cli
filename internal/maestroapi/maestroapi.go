@@ -143,10 +143,12 @@ type Run struct {
 	LocalFiles []string `json:"local_files,omitempty"`
 	// SentFiles are the same with the SHA-256 of each; left out by a
 	// server from before.
-	SentFiles []SentFile     `json:"sent_files,omitempty"`
-	Lines     map[string]int `json:"lines"`
-	CreatedAt time.Time      `json:"created_at"`
-	Detail    []RunLine      `json:"line_detail"`
+	SentFiles []SentFile `json:"sent_files,omitempty"`
+	// BuildSentFiles are those sent to its build, with the SHA-256 of each.
+	BuildSentFiles []SentFile     `json:"build_sent_files,omitempty"`
+	Lines          map[string]int `json:"lines"`
+	CreatedAt      time.Time      `json:"created_at"`
+	Detail         []RunLine      `json:"line_detail"`
 
 	// RetryOf is the run whose lines it runs again; 0 for a run of its own.
 	RetryOf int64 `json:"retry_of,omitempty"`

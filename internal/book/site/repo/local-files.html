@@ -217,7 +217,8 @@ it:</p>
 <pre><code class="language-sh">maestro runs sent 31 maestro.toml
 maestro runs sent 31 genvrs.py &gt; genvrs.py
 </code></pre>
-<p>A run's own files come first, and then those of its build. For a file sent
+<p>A run's own files come first, and then those of its build. <code>maestro runs show</code> lists both, and so does the run's record (<code>maestro runs record</code>),
+under <code>sent_files</code> and <code>build_sent_files</code>. For a file sent
 before Maestro kept what was sent, only the name is known.</p>
 <p>What you send is checked the way a build checks the repository's files, and
 an invalid file fails the build or refuses the run. A file can be at most

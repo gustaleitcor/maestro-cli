@@ -52,7 +52,9 @@ maestro runs sent 31 maestro.toml
 maestro runs sent 31 genvrs.py > genvrs.py
 ```
 
-A run's own files come first, and then those of its build. For a file sent
+A run's own files come first, and then those of its build. `maestro runs
+show` lists both, and so does the run's record (`maestro runs record`),
+under `sent_files` and `build_sent_files`. For a file sent
 before Maestro kept what was sent, only the name is known.
 
 What you send is checked the way a build checks the repository's files, and
