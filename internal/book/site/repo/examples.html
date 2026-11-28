@@ -194,7 +194,7 @@ of your own: <code>maestro run &lt;build&gt; -c my.toml</code>.</p>
 <a href="https://www.python-mip.com">mip</a> solver, one container for each instance
 and capacity.</p>
 <div class="table-wrapper"><table><thead><tr><th>File</th><th>What it shows</th></tr></thead><tbody>
-<tr><td><code>maestro.toml</code></td><td>Two <code>lines</code>, a <code>generator</code>, <code>cpus</code>, <code>memory</code>, <code>time</code>, <code>retries</code>, an <code>env</code> variable, and <code>outputs_layout = "shared"</code> for one <code>results/</code> folder</td></tr>
+<tr><td><code>maestro.toml</code></td><td>Two <code>lines</code>, a <code>generator</code>, <code>cpus</code>, <code>memory</code>, <code>timeout</code>, <code>retries</code>, an <code>env</code> variable, and <code>outputs_layout = "shared"</code> for one <code>results/</code> folder</td></tr>
 <tr><td><code>genvrs.py</code></td><td>Reads every file in <code>instances/</code> and yields three lines for each, with the capacity scaled by 0.25, 0.5 and 2</td></tr>
 <tr><td><code>main.py</code></td><td>Solves one instance, with as many solver threads as <code>MAESTRO_CPUS</code> says, and stops searching before <code>MAESTRO_TIME</code> runs out</td></tr>
 <tr><td><code>requirements.txt</code></td><td>The solver, installed by the Dockerfile</td></tr>
@@ -205,7 +205,7 @@ more than 30 items gets 1024 MB and 2 cores through <code>Config</code> and 60 s
 to search. A smaller one keeps the 1 core and 512 MB of <code>maestro.toml</code> and
 gets 10 seconds. The generator also prints one line for each instance, which
 shows up in the build log.</p>
-<p>Every line may run for 2 minutes (<code>time = "2m"</code>). <code>main.py</code> reads that from
+<p>Every line may run for 2 minutes (<code>timeout = 2</code>). <code>main.py</code> reads that from
 <code>MAESTRO_TIME</code> and ends its search 15 seconds before, so the line
 <code>large --time-limit 120</code> stops on its own and still writes its best
 solution:</p>
@@ -236,7 +236,7 @@ the same lines. Maestro refuses a run when no machine has 10 cores and
 and send it with <code>maestro run &lt;build&gt; -g genvrs.py</code>. One line in ten also keeps a <code>samples.csv</code>, and every
 hundredth line exits with code 3 on purpose, so the run has failed lines to
 look at.</p>
-<p>Every line may run for 10 minutes (<code>time</code>), far more than any needs. Each
+<p>Every line may run for 10 minutes (<code>timeout</code>), far more than any needs. Each
 has <code>retries = 2</code>, so restarting a machine in the middle of a run sends its
 lines back to the queue instead of ending them as <code>error</code>.</p>
 <p>It is a good run to have going while you read

@@ -255,22 +255,24 @@ one of its lines would not fit on any machine it may use, even an empty one:</p>
 limit by counting the machine's cores, so read
 <a href="container.html#how-many-threads-to-start">how many threads to start</a> before
 giving a multithreaded program more than one core.</p>
-<h2 id="time"><a class="header" href="#time"><code>time</code></a></h2>
-<pre><code class="language-toml">time = "2h"   # default: the server's limit, a week unless your administrator set another
+<h2 id="timeout"><a class="header" href="#timeout"><code>timeout</code></a></h2>
+<pre><code class="language-toml">timeout = 120   # minutes; default: the server's limit, a week unless your administrator set another
 </code></pre>
-<p>This is the longest each line may run. Write it as a number and a unit,
-<code>h</code>, <code>m</code> or <code>s</code>, such as <code>"90m"</code>, <code>"2h"</code> or <code>"1h30m"</code>. It must be at least
-<code>"1m"</code>, and at most the server's limit. Maestro refuses a run whose lines
-ask for more:</p>
-<pre><code class="language-text">line 1 asks for time "200h", longer than the 168 hours a line may run on this server; give 168h or less in maestro.toml
+<p>This is the longest each line may run, in minutes. It must be at least 1,
+and at most the server's limit. Maestro refuses a run whose lines ask for
+more:</p>
+<pre><code class="language-text">line 1 asks for a timeout of 12000 minutes, longer than the 168 hours a line may run on this server; give timeout = 10080 or less in maestro.toml
 </code></pre>
-<p>When a line runs longer than its <code>time</code>, Maestro stops it, keeps its logs
-and outputs, and ends it as <code>error</code> with the note "stopped after 2h, the
-time this line asked for". The program finds its time in seconds in
+<p>When a line runs longer than its <code>timeout</code>, Maestro stops it, keeps its
+logs and outputs, and ends it as <code>error</code> with the note "stopped after 2h,
+the timeout this line asked for". The program finds its time in seconds in
 <a href="container.html#what-maestro-tells-the-program"><code>MAESTRO_TIME</code></a>, so it can
 stop on its own a little before and write what it has. The template's
 <code>knapsack</code> branch does this for its solver, as
 <a href="examples.html#knapsack-a-solver-job">Fuller examples</a> shows.</p>
+<p><code>timeout</code> was called <code>time</code> before, and was written as a duration such as
+<code>"90m"</code>. Maestro still reads a <code>maestro.toml</code> that says <code>time</code>, and refuses
+one that has both.</p>
 <h2 id="retries"><a class="header" href="#retries"><code>retries</code></a></h2>
 <pre><code class="language-toml">retries = 2   # default: 0
 </code></pre>
@@ -281,7 +283,7 @@ whichever machine has room, and its details on the Maestro page say how
 many attempts it took. Give a number from 0 to 5. With 0, such a line ends
 as <code>error</code>.</p>
 <p>A line that exits with a code, that you cancel, or that runs out of
-<a href="#time"><code>time</code></a> never goes back to the queue.</p>
+<a href="#timeout"><code>timeout</code></a> never goes back to the queue.</p>
 <h2 id="env"><a class="header" href="#env"><code>env</code></a></h2>
 <pre><code class="language-toml">env = { SEED = "42", MODE = "fast" }
 </code></pre>
@@ -348,7 +350,7 @@ repository and must stay inside it. The root remains the build's context, so
 </code></pre>
 <p>This names a Python script in the repository that computes lines. They come
 after the lines of <code>lines</code>, and the script can give each of its lines
-its own <code>cpus</code>, <code>memory</code>, <code>env</code>, <code>outputs</code>, <code>time</code> and <code>retries</code>. The
+its own <code>cpus</code>, <code>memory</code>, <code>env</code>, <code>outputs</code>, <code>timeout</code> and <code>retries</code>. The
 <a href="generator.html">next chapter</a> is about it.</p>
 <h2 id="when-the-file-is-wrong"><a class="header" href="#when-the-file-is-wrong">When the file is wrong</a></h2>
 <p>An invalid <code>maestro.toml</code> fails the build, and the last lines of the build

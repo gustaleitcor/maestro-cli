@@ -69,7 +69,7 @@ def genvrs():
 ## Lines that need different settings
 
 By default every generated line runs with the `cpus`, `memory`, `env`,
-`outputs`, `time` and `retries` of `maestro.toml`. To change them for some lines, define a class
+`outputs`, `timeout` and `retries` of `maestro.toml`. To change them for some lines, define a class
 called `Config` above `genvrs` and assign to its attributes before yielding.
 Each line runs with what the class holds at the moment the line is yielded.
 

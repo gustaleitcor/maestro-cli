@@ -17,7 +17,7 @@ introduces the keys one at a time, and this page is the lookup table.
 | [`memory`](../repo/maestro-toml.md#cpus-and-memory) | Whole number, in MB | 512, or the server's `line memory mb` | The memory each container can use, and the memory a machine must have free to start it |
 | [`env`](../repo/maestro-toml.md#env) | Table of strings | None | Environment variables set in every container |
 | [`retries`](../repo/maestro-toml.md#retries) | Whole number | 0 | How many times a line that loses its machine goes back to the queue |
-| [`time`](../repo/maestro-toml.md#time) | Duration, such as `"90m"` or `"2h"` | The server's limit, a week unless your administrator set another | The longest each line may run before Maestro stops it |
+| [`timeout`](../repo/maestro-toml.md#timeout) | Whole number, in minutes | The server's limit, a week unless your administrator set another | The longest each line may run before Maestro stops it |
 | [`machines`](../repo/maestro-toml.md#machines) | List of strings | Any machine | The only machines the lines can run on |
 | [`network`](../repo/maestro-toml.md#network) | `true` or `false` | `false`, so no network | Whether the containers can reach the network |
 | [`dockerfile`](../repo/maestro-toml.md#dockerfile) | String | `Containerfile` at the root, or else `Dockerfile` | The file the image is built from |
@@ -31,7 +31,7 @@ introduces the keys one at a time, and this page is the lookup table.
 | `memory` | 6 to 16777216 MB |
 | `env`, all names and values together | 64 KiB |
 | An `env` name | Letters, digits and `_`. It can't start with a digit or with `MAESTRO_`. |
-| `time` | At least `"1m"`, and at most the server's limit |
+| `timeout` | At least 1 minute, and at most the server's limit |
 | `retries` | 0 to 5 |
 | `outputs_every` | At least `"10m"` |
 | A path in `outputs` | A file or directory inside the container. It can't be `/` or the working directory itself, and it can't begin with `..`. |
@@ -64,7 +64,7 @@ error.
 
 ## Per-line settings from a generator
 
-A generator's `Config` class can set `outputs`, `cpus`, `memory`, `env`, `time` and `retries`
+A generator's `Config` class can set `outputs`, `cpus`, `memory`, `env`, `timeout` and `retries`
 for the lines it yields, within the same limits.
 [Lines that need different settings](../repo/generator.md#lines-that-need-different-settings)
 shows how.
@@ -83,7 +83,7 @@ outputs_every  = "30m"
 cpus           = 4
 memory         = 8192
 env            = { MODE = "fast" }
-time           = "2h"
+timeout        = 120
 retries        = 2
 machines       = ["Q1", "Q2"]
 network        = true
@@ -95,7 +95,7 @@ dockerfile     = "docker/Dockerfile"
 An unknown key fails the build and lists the keys Maestro knows:
 
 ```text
-maestro.toml: unknown key "paramters" (known: lines, machines, generator, dockerfile, outputs, outputs_layout, outputs_every, network, cpus, memory, env, time, retries)
+maestro.toml: unknown key "paramters" (known: lines, machines, generator, dockerfile, outputs, outputs_layout, outputs_every, network, cpus, memory, env, timeout, retries)
 ```
 
 The other messages name the key and the value at fault, as these do:

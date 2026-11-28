@@ -611,7 +611,7 @@ func writeRunShow(out io.Writer, run *maestroapi.Run, onlyFailed bool) error {
 	w := tabwriter.NewWriter(out, 0, 0, 2, ' ', 0)
 	headings := "LINE\tARGS\tMACHINE\tSTATUS\tFILES"
 	if timed {
-		headings = "LINE\tARGS\tMACHINE\tSTATUS\tTIME\tFILES"
+		headings = "LINE\tARGS\tMACHINE\tSTATUS\tTIMEOUT\tFILES"
 	}
 	fmt.Fprintln(w, headings)
 	for _, l := range lines {

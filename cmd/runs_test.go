@@ -282,7 +282,7 @@ func TestWriteRunShow(t *testing.T) {
 		{Line: 1, Status: "running", Machine: "Q1", Time: &twoHours},
 		{Line: 2, Status: "queued", Time: &none},
 	}}, false)
-	for _, want := range []string{"STATUS   TIME  FILES", "running  2h", "queued   -"} {
+	for _, want := range []string{"STATUS   TIMEOUT  FILES", "running  2h", "queued   -"} {
 		if !strings.Contains(out.String(), want) {
 			t.Errorf("lacks %q in:\n%s", want, out.String())
 		}

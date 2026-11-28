@@ -107,28 +107,31 @@ limit by counting the machine's cores, so read
 [how many threads to start](container.md#how-many-threads-to-start) before
 giving a multithreaded program more than one core.
 
-## `time`
+## `timeout`
 
 ```toml
-time = "2h"   # default: the server's limit, a week unless your administrator set another
+timeout = 120   # minutes; default: the server's limit, a week unless your administrator set another
 ```
 
-This is the longest each line may run. Write it as a number and a unit,
-`h`, `m` or `s`, such as `"90m"`, `"2h"` or `"1h30m"`. It must be at least
-`"1m"`, and at most the server's limit. Maestro refuses a run whose lines
-ask for more:
+This is the longest each line may run, in minutes. It must be at least 1,
+and at most the server's limit. Maestro refuses a run whose lines ask for
+more:
 
 ```text
-line 1 asks for time "200h", longer than the 168 hours a line may run on this server; give 168h or less in maestro.toml
+line 1 asks for a timeout of 12000 minutes, longer than the 168 hours a line may run on this server; give timeout = 10080 or less in maestro.toml
 ```
 
-When a line runs longer than its `time`, Maestro stops it, keeps its logs
-and outputs, and ends it as `error` with the note "stopped after 2h, the
-time this line asked for". The program finds its time in seconds in
+When a line runs longer than its `timeout`, Maestro stops it, keeps its
+logs and outputs, and ends it as `error` with the note "stopped after 2h,
+the timeout this line asked for". The program finds its time in seconds in
 [`MAESTRO_TIME`](container.md#what-maestro-tells-the-program), so it can
 stop on its own a little before and write what it has. The template's
 `knapsack` branch does this for its solver, as
 [Fuller examples](examples.md#knapsack-a-solver-job) shows.
+
+`timeout` was called `time` before, and was written as a duration such as
+`"90m"`. Maestro still reads a `maestro.toml` that says `time`, and refuses
+one that has both.
 
 ## `retries`
 
@@ -144,7 +147,7 @@ many attempts it took. Give a number from 0 to 5. With 0, such a line ends
 as `error`.
 
 A line that exits with a code, that you cancel, or that runs out of
-[`time`](#time) never goes back to the queue.
+[`timeout`](#timeout) never goes back to the queue.
 
 ## `env`
 
@@ -245,7 +248,7 @@ generator = "genvrs.py"
 
 This names a Python script in the repository that computes lines. They come
 after the lines of `lines`, and the script can give each of its lines
-its own `cpus`, `memory`, `env`, `outputs`, `time` and `retries`. The
+its own `cpus`, `memory`, `env`, `outputs`, `timeout` and `retries`. The
 [next chapter](generator.md) is about it.
 
 ## When the file is wrong

@@ -227,7 +227,7 @@ def genvrs():
 </code></pre>
 <h2 id="lines-that-need-different-settings"><a class="header" href="#lines-that-need-different-settings">Lines that need different settings</a></h2>
 <p>By default every generated line runs with the <code>cpus</code>, <code>memory</code>, <code>env</code>,
-<code>outputs</code>, <code>time</code> and <code>retries</code> of <code>maestro.toml</code>. To change them for some lines, define a class
+<code>outputs</code>, <code>timeout</code> and <code>retries</code> of <code>maestro.toml</code>. To change them for some lines, define a class
 called <code>Config</code> above <code>genvrs</code> and assign to its attributes before yielding.
 Each line runs with what the class holds at the moment the line is yielded.</p>
 <pre><code class="language-python">class Config:
