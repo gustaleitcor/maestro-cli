@@ -29,7 +29,7 @@ hours after that. Each copy is named after the day it was made, in UTC,
 such as `maestro-orq-2026-11-16.db`, and a second copy on the same day
 replaces the first. orq writes it with SQLite's `VACUUM INTO`, which is safe
 while orq runs. It keeps the 7 newest copies and removes the older ones.
-`DB_BACKUPS_KEPT` changes the number, and `0` keeps every copy. The compose
+The setting `db_backups_kept` changes the number, and `0` keeps every copy. The compose
 file sets `DB_BACKUP_DIR` to `/backups`, in the `maestro-orq-backups`
 volume. That volume is on the same server as the database, so copy its
 files off the server too.
@@ -99,7 +99,7 @@ loses everything orq wrote to the database after the copy was made:
 
 orq keeps the logs and outputs of runs under `DATA_DIR`, which is
 `/maestro/data` by default, as `<user>/<run>/<line>/<file>`. Each line
-keeps at most `RUN_OUTPUT_MAX_MB` of logs and outputs, 1024 by default.
+keeps at most `run_output_max_mb` of logs and outputs, 1024 by default.
 
 The files stay until the run is deleted. A user deletes a run with
 `maestro runs rm`. orq deletes runs on its own too, once you set "Days a
@@ -141,7 +141,7 @@ default. orq adds up the user's files when they start a run. Once they keep
 that much or more, it refuses the run with "your runs keep 52 GB of the 50 GB
 allowed; delete one with `maestro runs rm <run>`". orq checks only when a
 run starts, so a run already started can take the user past the limit, by
-at most `RUN_OUTPUT_MAX_MB` for each of its lines.
+at most `run_output_max_mb` for each of its lines.
 
 ## Images
 

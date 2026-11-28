@@ -204,7 +204,7 @@ hours after that. Each copy is named after the day it was made, in UTC,
 such as <code>maestro-orq-2026-11-16.db</code>, and a second copy on the same day
 replaces the first. orq writes it with SQLite's <code>VACUUM INTO</code>, which is safe
 while orq runs. It keeps the 7 newest copies and removes the older ones.
-<code>DB_BACKUPS_KEPT</code> changes the number, and <code>0</code> keeps every copy. The compose
+The setting <code>db_backups_kept</code> changes the number, and <code>0</code> keeps every copy. The compose
 file sets <code>DB_BACKUP_DIR</code> to <code>/backups</code>, in the <code>maestro-orq-backups</code>
 volume. That volume is on the same server as the database, so copy its
 files off the server too.</p>
@@ -269,7 +269,7 @@ those changes any more.</li>
 <h2 id="files-in-maestrodata"><a class="header" href="#files-in-maestrodata">Files, in <code>/maestro/data</code></a></h2>
 <p>orq keeps the logs and outputs of runs under <code>DATA_DIR</code>, which is
 <code>/maestro/data</code> by default, as <code>&lt;user&gt;/&lt;run&gt;/&lt;line&gt;/&lt;file&gt;</code>. Each line
-keeps at most <code>RUN_OUTPUT_MAX_MB</code> of logs and outputs, 1024 by default.</p>
+keeps at most <code>run_output_max_mb</code> of logs and outputs, 1024 by default.</p>
 <p>The files stay until the run is deleted. A user deletes a run with
 <code>maestro runs rm</code>. orq deletes runs on its own too, once you set "Days a
 run is kept" (<code>run_retention_days</code>) under Admin › Settings › Limits. It is
@@ -306,7 +306,7 @@ default. orq adds up the user's files when they start a run. Once they keep
 that much or more, it refuses the run with "your runs keep 52 GB of the 50 GB
 allowed; delete one with <code>maestro runs rm &lt;run&gt;</code>". orq checks only when a
 run starts, so a run already started can take the user past the limit, by
-at most <code>RUN_OUTPUT_MAX_MB</code> for each of its lines.</p>
+at most <code>run_output_max_mb</code> for each of its lines.</p>
 <h2 id="images"><a class="header" href="#images">Images</a></h2>
 <p>Each user keeps at most 10 built images. Admin › Settings changes the
 number. A build that would exceed it removes the image the user ran least

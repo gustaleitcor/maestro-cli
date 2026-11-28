@@ -101,7 +101,7 @@ stays on the machine for the next run.
 ### Starting containers
 
 orq starts each container with the line's cores, memory and environment,
-and a limit on processes, which is `RUN_PIDS` and 512 by default.
+and a limit on processes, which is the setting `run_pids`, 512 by default.
 
 It always uses the engine's file log driver, `k8s-file` for Podman and
 `json-file` for Docker, whatever the machine's default is. Under journald,

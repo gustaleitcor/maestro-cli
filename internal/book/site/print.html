@@ -1467,7 +1467,7 @@ shared output has the digest of the copy collected last. Files kept before
 Maestro took digests have none.</p>
 <h2 id="how-much-is-kept"><a class="header" href="#how-much-is-kept">How much is kept</a></h2>
 <p>Maestro keeps up to 1 GB of logs and outputs for each line, unless your
-administrator set another limit with <code>RUN_OUTPUT_MAX_MB</code>. It drops what goes
+administrator set another limit (<code>run_output_max_mb</code>). It drops what goes
 over, and the line carries a note that its logs or outputs were cut.</p>
 <h2 id="how-long-it-is-kept"><a class="header" href="#how-long-it-is-kept">How long it is kept</a></h2>
 <p>A run's files stay until you delete the run with <code>maestro runs rm &lt;run&gt;</code>,
@@ -2192,11 +2192,13 @@ production orq is on the page's host, so the URI looks like
 <tr><td><code>OIDC_ALLOWED_ROLES</code></td><td>empty</td><td>Separated by commas. When empty, anyone the provider authenticates can sign in.</td></tr>
 <tr><td><code>VIEW_URL</code></td><td>The first of <code>ALLOWED_ORIGINS</code></td><td>Where the Maestro page is served. Sign-ins return there.</td></tr>
 <tr><td><code>REDIS_URL</code></td><td>required</td><td><code>redis://[:password@]host:port/db</code> of the Redis, Valkey or KeyDB that keeps sessions</td></tr>
-<tr><td><code>SESSION_TTL</code></td><td><code>12h</code></td><td>How long a Maestro session lasts</td></tr>
-<tr><td><code>KEY_TTL</code></td><td><code>2160h</code> (90 days)</td><td>How long a Maestro key works after it was issued. <code>0</code> means keys never expire.</td></tr>
 <tr><td><code>COOKIE_SECURE</code></td><td><code>true</code>, or <code>false</code> with <code>MODE=dev</code></td><td>Set it to <code>false</code> only when you serve over plain http.</td></tr>
 </tbody></table>
 </div>
+<p>How long a session and a key last are settings, <code>session_ttl_hours</code> (12
+by default) and <code>key_ttl_days</code> (90; 0 for keys that never expire), under
+Admin › Settings › Signing in. A change of <code>key_ttl_days</code> applies to the
+keys already out, since each expires that long after it was issued.</p>
 <p>The page needs <code>VITE_ORQ_URL</code>, and optionally <code>VITE_IDP_NAME</code> for the label
 of the sign-in button.</p>
 <h2 id="administrators"><a class="header" href="#administrators">Administrators</a></h2>
@@ -2221,7 +2223,7 @@ in at the provider. Signing out at the provider leaves an open Maestro
 session running until it expires.</p>
 <p>The CLI doesn't use sessions. <code>maestro login</code> has the user approve a code on
 the page, and orq then gives the CLI a Maestro key of its own. orq stores
-only the key's hash. A key expires <code>KEY_TTL</code> after it was issued, 90 days by
+only the key's hash. A key expires <code>key_ttl_days</code> after it was issued, 90 days by
 default.</p>
 <p>A key can be revoked three ways. Its owner revokes it with <code>maestro keys rm</code>,
 <code>maestro logout</code> revokes the key it holds, and an administrator revokes every
@@ -2229,7 +2231,7 @@ key of a user with Revoke keys in Admin › Groups. A revoked key stops working
 at once.</p>
 <p>Whether a user is an administrator is read from their row in <code>users</code> on every
 request. That row is as fresh as their last sign-in on the page. A user
-removed at the identity provider keeps a working key for at most <code>KEY_TTL</code>,
+removed at the identity provider keeps a working key for at most <code>key_ttl_days</code>,
 so revoke their keys when you remove them.</p>
 <div style="break-before: page; page-break-before: always;"></div><h1 id="adding-machines"><a class="header" href="#adding-machines">Adding machines</a></h1>
 <p>A machine is a host whose Podman runs users' containers. orq connects to it
@@ -2307,7 +2309,7 @@ streaming <code>podman save</code> into <code>podman load</code> over SSH, gzipp
 stays on the machine for the next run.</p>
 <h3 id="starting-containers"><a class="header" href="#starting-containers">Starting containers</a></h3>
 <p>orq starts each container with the line's cores, memory and environment,
-and a limit on processes, which is <code>RUN_PIDS</code> and 512 by default.</p>
+and a limit on processes, which is the setting <code>run_pids</code>, 512 by default.</p>
 <p>It always uses the engine's file log driver, <code>k8s-file</code> for Podman and
 <code>json-file</code> for Docker, whatever the machine's default is. Under journald,
 the user the engine runs as may not be allowed to read the journal, and the
@@ -2476,8 +2478,33 @@ build keeps what it read, so a change applies to builds made after it.</p>
 <div class="table-wrapper"><table><thead><tr><th>Setting</th><th>Default</th><th>Bounds</th><th>What it is</th></tr></thead><tbody>
 <tr><td><code>line_cpus</code></td><td>1</td><td>1 to 1024</td><td>The cores a line gets when its <code>maestro.toml</code> doesn't say</td></tr>
 <tr><td><code>line_memory_mb</code></td><td>512</td><td>6 to 16777216</td><td>The memory a line gets when its <code>maestro.toml</code> doesn't say</td></tr>
+<tr><td><code>run_max_hours</code></td><td>168</td><td>0 to 87600</td><td>The longest a line may run, and the most its <code>time</code> may ask for. orq stops a line that runs longer, keeps its logs and outputs, and ends it as <code>error</code>. 0 means no limit.</td></tr>
+<tr><td><code>run_pids</code></td><td>512</td><td>0 to 4194304</td><td>The most processes a line's container may have at once. 0 means no limit.</td></tr>
+<tr><td><code>run_output_max_mb</code></td><td>1024</td><td>1 to 4194304</td><td>The most a line keeps of its logs and outputs together. orq drops the rest and leaves a note on the line.</td></tr>
 </tbody></table>
 </div>
+<h3 id="builds"><a class="header" href="#builds">Builds</a></h3>
+<div class="table-wrapper"><table><thead><tr><th>Setting</th><th>Default</th><th>Bounds</th><th>What it is</th></tr></thead><tbody>
+<tr><td><code>build_timeout_minutes</code></td><td>30</td><td>1 to 1440</td><td>The longest a build may take</td></tr>
+<tr><td><code>builds_at_once</code></td><td>2</td><td>0 to 100</td><td>How many builds a user may have running at once. 0 means no limit.</td></tr>
+</tbody></table>
+</div>
+<h3 id="signing-in-1"><a class="header" href="#signing-in-1">Signing in</a></h3>
+<div class="table-wrapper"><table><thead><tr><th>Setting</th><th>Default</th><th>Bounds</th><th>What it is</th></tr></thead><tbody>
+<tr><td><code>session_ttl_hours</code></td><td>12</td><td>1 to 8760</td><td>How long a session on the Maestro page lasts after signing in</td></tr>
+<tr><td><code>key_ttl_days</code></td><td>90</td><td>0 to 3650</td><td>How long a Maestro key works after it was issued. 0 means for ever. A change applies to the keys already out.</td></tr>
+</tbody></table>
+</div>
+<h3 id="the-server"><a class="header" href="#the-server">The server</a></h3>
+<div class="table-wrapper"><table><thead><tr><th>Setting</th><th>Default</th><th>Bounds</th><th>What it is</th></tr></thead><tbody>
+<tr><td><code>db_backups_kept</code></td><td>7</td><td>0 to 3650</td><td>How many daily copies of the database are kept, when <code>DB_BACKUP_DIR</code> is set. 0 keeps every one.</td></tr>
+</tbody></table>
+</div>
+<p>The settings under Lines, Builds, Signing in and The server were variables
+of orq's environment before. Each variable that is set gives its setting a
+first value, and from then on the page decides. <a href="admin/../reference/env.html#variables-that-give-a-setting-its-first-value">Environment
+variables</a>
+lists them.</p>
 <h2 id="checking-what-is-in-force"><a class="header" href="#checking-what-is-in-force">Checking what is in force</a></h2>
 <p><code>maestro settings</code> prints the saved settings for any user, and
 <code>maestro queue</code> ends with a one-line summary of them.</p>
@@ -2794,7 +2821,7 @@ hours after that. Each copy is named after the day it was made, in UTC,
 such as <code>maestro-orq-2026-11-16.db</code>, and a second copy on the same day
 replaces the first. orq writes it with SQLite's <code>VACUUM INTO</code>, which is safe
 while orq runs. It keeps the 7 newest copies and removes the older ones.
-<code>DB_BACKUPS_KEPT</code> changes the number, and <code>0</code> keeps every copy. The compose
+The setting <code>db_backups_kept</code> changes the number, and <code>0</code> keeps every copy. The compose
 file sets <code>DB_BACKUP_DIR</code> to <code>/backups</code>, in the <code>maestro-orq-backups</code>
 volume. That volume is on the same server as the database, so copy its
 files off the server too.</p>
@@ -2859,7 +2886,7 @@ those changes any more.</li>
 <h2 id="files-in-maestrodata"><a class="header" href="#files-in-maestrodata">Files, in <code>/maestro/data</code></a></h2>
 <p>orq keeps the logs and outputs of runs under <code>DATA_DIR</code>, which is
 <code>/maestro/data</code> by default, as <code>&lt;user&gt;/&lt;run&gt;/&lt;line&gt;/&lt;file&gt;</code>. Each line
-keeps at most <code>RUN_OUTPUT_MAX_MB</code> of logs and outputs, 1024 by default.</p>
+keeps at most <code>run_output_max_mb</code> of logs and outputs, 1024 by default.</p>
 <p>The files stay until the run is deleted. A user deletes a run with
 <code>maestro runs rm</code>. orq deletes runs on its own too, once you set "Days a
 run is kept" (<code>run_retention_days</code>) under Admin › Settings › Limits. It is
@@ -2896,7 +2923,7 @@ default. orq adds up the user's files when they start a run. Once they keep
 that much or more, it refuses the run with "your runs keep 52 GB of the 50 GB
 allowed; delete one with <code>maestro runs rm &lt;run&gt;</code>". orq checks only when a
 run starts, so a run already started can take the user past the limit, by
-at most <code>RUN_OUTPUT_MAX_MB</code> for each of its lines.</p>
+at most <code>run_output_max_mb</code> for each of its lines.</p>
 <h2 id="images"><a class="header" href="#images">Images</a></h2>
 <p>Each user keeps at most 10 built images. Admin › Settings changes the
 number. A build that would exceed it removes the image the user ran least
@@ -3777,21 +3804,13 @@ maestro.toml: outputs_layout "merged" must be "per-line" (each line's outputs ap
 <tr><td><code>MAESTRO_ORQ_ADDR</code></td><td><code>:8081</code></td><td>Where orq listens. The compose file uses <code>:3005</code>.</td></tr>
 <tr><td><code>MAESTRO_ORQ_DB</code></td><td><code>maestro-orq.db</code></td><td>The SQLite database</td></tr>
 <tr><td><code>DB_BACKUP_DIR</code></td><td>empty</td><td>Where orq writes a copy of the database every day, as <code>maestro-orq-&lt;date&gt;.db</code>. When empty, orq makes no copies. See <a href="reference/../admin/retention.html#backing-up-the-database">Backing up the database</a>.</td></tr>
-<tr><td><code>DB_BACKUPS_KEPT</code></td><td><code>7</code></td><td>How many copies orq keeps in <code>DB_BACKUP_DIR</code>. It removes the oldest beyond that. <code>0</code> keeps every copy.</td></tr>
 <tr><td><code>ALLOWED_ORIGINS</code></td><td>required</td><td>The origins of the Maestro page, separated by commas, for CORS</td></tr>
 <tr><td><code>VIEW_URL</code></td><td>The first of <code>ALLOWED_ORIGINS</code></td><td>Where the Maestro page is served. Sign-ins return there.</td></tr>
 <tr><td><code>PODMAN_SOCKET</code></td><td><code>unix:///run/podman/podman.sock</code></td><td>orq's own Podman, which builds images</td></tr>
-<tr><td><code>BUILD_TIMEOUT</code></td><td><code>30m</code></td><td>How long a build may take</td></tr>
-<tr><td><code>BUILDS_AT_ONCE</code></td><td><code>2</code></td><td>How many builds each user may have running at once. <code>0</code> means no limit.</td></tr>
 <tr><td><code>ALLOWED_FORGE_HOSTS</code></td><td><code>github.com,codeberg.org,gitlab.com</code></td><td>The only hosts orq clones from. The list keeps anyone from pointing orq at a host on its own network.</td></tr>
 <tr><td><code>DATA_DIR</code></td><td><code>/maestro/data</code></td><td>Where the logs and outputs of runs are kept</td></tr>
-<tr><td><code>RUN_OUTPUT_MAX_MB</code></td><td><code>1024</code></td><td>The logs and outputs kept for each line. orq drops the rest and leaves a note on the line.</td></tr>
-<tr><td><code>RUN_MAX_HOURS</code></td><td><code>168</code> (a week)</td><td>How long a line may run, and the most a line's <code>time</code> may ask for. orq stops a line that runs longer, keeps its logs and outputs, and ends it as <code>error</code>. <code>0</code> means no limit.</td></tr>
 <tr><td><code>USER_DATA_MAX_GB</code></td><td><code>0</code></td><td>What all of a user's runs may keep, in GB. A user at the limit can't start a run until they delete one. <code>0</code> means no limit.</td></tr>
-<tr><td><code>RUN_PIDS</code></td><td><code>512</code></td><td>The limit on processes in each container. <code>0</code> means no limit.</td></tr>
 <tr><td><code>REDIS_URL</code></td><td>required</td><td><code>redis://[:password@]host:port/db</code> of a Redis, Valkey or KeyDB</td></tr>
-<tr><td><code>SESSION_TTL</code></td><td><code>12h</code></td><td>How long a session of the Maestro page lasts</td></tr>
-<tr><td><code>KEY_TTL</code></td><td><code>2160h</code> (90 days)</td><td>How long a Maestro key works after it was issued. <code>0</code> means keys never expire.</td></tr>
 <tr><td><code>COOKIE_SECURE</code></td><td><code>true</code>, or <code>false</code> with <code>MODE=dev</code></td><td>Set it to <code>false</code> only when you serve over plain http.</td></tr>
 <tr><td><code>OIDC_ISSUER</code></td><td>required</td><td>The issuer URL. It must serve <code>/.well-known/openid-configuration</code>.</td></tr>
 <tr><td><code>OIDC_CLIENT_ID</code></td><td>required</td><td></td></tr>
@@ -3804,6 +3823,24 @@ maestro.toml: outputs_layout "merged" must be "per-line" (each line's outputs ap
 <tr><td><code>ADMIN_EMAILS</code></td><td>empty</td><td>Emails of users who are administrators whatever their roles, separated by commas</td></tr>
 <tr><td><code>MACHINE_SECRET</code></td><td>empty</td><td>Encrypts the stored SSH keys. At least 32 characters. While it is empty, machines are turned off.</td></tr>
 <tr><td><code>MACHINE_PROXY_COMMANDS</code></td><td><code>false</code></td><td>Allows machines reached through a proxy command, which runs on the orq server</td></tr>
+</tbody></table>
+</div>
+<h3 id="variables-that-give-a-setting-its-first-value"><a class="header" href="#variables-that-give-a-setting-its-first-value">Variables that give a setting its first value</a></h3>
+<p>These were limits of their own before Admin › Settings had them. Each one
+that is set gives its setting a first value the first time orq starts with
+it. From then on the setting is what an administrator saves on the page,
+and the variable no longer counts. A setting whose variable was never set
+starts at its default. <a href="reference/../admin/policies.html">Choosing the policies</a> lists
+the settings.</p>
+<div class="table-wrapper"><table><thead><tr><th>Variable</th><th>Setting</th><th>As</th></tr></thead><tbody>
+<tr><td><code>RUN_MAX_HOURS</code></td><td><code>run_max_hours</code></td><td>hours</td></tr>
+<tr><td><code>RUN_PIDS</code></td><td><code>run_pids</code></td><td>processes</td></tr>
+<tr><td><code>RUN_OUTPUT_MAX_MB</code></td><td><code>run_output_max_mb</code></td><td>MB</td></tr>
+<tr><td><code>BUILD_TIMEOUT</code></td><td><code>build_timeout_minutes</code></td><td>a duration, such as <code>45m</code></td></tr>
+<tr><td><code>BUILDS_AT_ONCE</code></td><td><code>builds_at_once</code></td><td>builds</td></tr>
+<tr><td><code>SESSION_TTL</code></td><td><code>session_ttl_hours</code></td><td>a duration, such as <code>12h</code></td></tr>
+<tr><td><code>KEY_TTL</code></td><td><code>key_ttl_days</code></td><td>a duration, such as <code>2160h</code></td></tr>
+<tr><td><code>DB_BACKUPS_KEPT</code></td><td><code>db_backups_kept</code></td><td>copies</td></tr>
 </tbody></table>
 </div>
 <p><a href="reference/../admin/deploy.html">Deploying Maestro</a> and
@@ -3835,7 +3872,7 @@ shows how a program uses them.</p>
 <tr><td><code>MAESTRO_OUTPUTS</code></td><td>The line's <code>outputs</code>, one path on each text line</td></tr>
 </tbody></table>
 </div><div style="break-before: page; page-break-before: always;"></div><h1 id="when-something-goes-wrong"><a class="header" href="#when-something-goes-wrong">When something goes wrong</a></h1>
-<h2 id="signing-in-1"><a class="header" href="#signing-in-1">Signing in</a></h2>
+<h2 id="signing-in-2"><a class="header" href="#signing-in-2">Signing in</a></h2>
 <h3 id="no-maestro-server-is-set"><a class="header" href="#no-maestro-server-is-set">"no Maestro server is set"</a></h3>
 <p>The CLI has no built-in server. In a terminal it asks for the address the
 first time. Where it can't ask, as in a script, name the server one of
@@ -3847,7 +3884,7 @@ the one that issued your key. Run the <code>maestro login --server</code> comman
 message gives. It forgets the key you had for the other server.</p>
 <h3 id="this-maestro-key-expired-run-maestro-login"><a class="header" href="#this-maestro-key-expired-run-maestro-login">"this Maestro key expired; run <code>maestro login</code>"</a></h3>
 <p>A Maestro key works for 90 days after it was issued, unless your
-administrator set another length (<code>KEY_TTL</code>). Run <code>maestro login</code> for a new
+administrator set another length (<code>key_ttl_days</code>). Run <code>maestro login</code> for a new
 key. <code>maestro keys</code> shows when each of your keys expires.</p>
 <h3 id="the-keyring-asks-for-a-password-every-time-or-there-is-no-keyring"><a class="header" href="#the-keyring-asks-for-a-password-every-time-or-there-is-no-keyring">The keyring asks for a password every time, or there is no keyring</a></h3>
 <p>Sign in with <code>maestro login --store-in-file</code>, which keeps the key in the
@@ -3931,7 +3968,7 @@ has none.</p>
 <code>PYTHONUNBUFFERED=1</code> in the image, or print with <code>flush=True</code>.</p>
 <h3 id="logs-or-outputs-stop-early-with-a-note-that-they-were-cut"><a class="header" href="#logs-or-outputs-stop-early-with-a-note-that-they-were-cut">Logs or outputs stop early, with a note that they were cut</a></h3>
 <p>A line keeps at most 1 GB of logs and outputs, unless the administrator
-changed <code>RUN_OUTPUT_MAX_MB</code>.</p>
+changed <code>run_output_max_mb</code>.</p>
 <h2 id="machines-for-administrators"><a class="header" href="#machines-for-administrators">Machines, for administrators</a></h2>
 <h3 id="a-machine-shows-as-unreachable"><a class="header" href="#a-machine-shows-as-unreachable">A machine shows as unreachable</a></h3>
 <p>The machine's error says why. The usual reasons are:</p>

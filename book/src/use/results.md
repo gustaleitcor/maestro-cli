@@ -83,7 +83,7 @@ Maestro took digests have none.
 ## How much is kept
 
 Maestro keeps up to 1 GB of logs and outputs for each line, unless your
-administrator set another limit with `RUN_OUTPUT_MAX_MB`. It drops what goes
+administrator set another limit (`run_output_max_mb`). It drops what goes
 over, and the line carries a note that its logs or outputs were cut.
 
 ## How long it is kept

@@ -8,21 +8,13 @@
 | `MAESTRO_ORQ_ADDR` | `:8081` | Where orq listens. The compose file uses `:3005`. |
 | `MAESTRO_ORQ_DB` | `maestro-orq.db` | The SQLite database |
 | `DB_BACKUP_DIR` | empty | Where orq writes a copy of the database every day, as `maestro-orq-<date>.db`. When empty, orq makes no copies. See [Backing up the database](../admin/retention.md#backing-up-the-database). |
-| `DB_BACKUPS_KEPT` | `7` | How many copies orq keeps in `DB_BACKUP_DIR`. It removes the oldest beyond that. `0` keeps every copy. |
 | `ALLOWED_ORIGINS` | required | The origins of the Maestro page, separated by commas, for CORS |
 | `VIEW_URL` | The first of `ALLOWED_ORIGINS` | Where the Maestro page is served. Sign-ins return there. |
 | `PODMAN_SOCKET` | `unix:///run/podman/podman.sock` | orq's own Podman, which builds images |
-| `BUILD_TIMEOUT` | `30m` | How long a build may take |
-| `BUILDS_AT_ONCE` | `2` | How many builds each user may have running at once. `0` means no limit. |
 | `ALLOWED_FORGE_HOSTS` | `github.com,codeberg.org,gitlab.com` | The only hosts orq clones from. The list keeps anyone from pointing orq at a host on its own network. |
 | `DATA_DIR` | `/maestro/data` | Where the logs and outputs of runs are kept |
-| `RUN_OUTPUT_MAX_MB` | `1024` | The logs and outputs kept for each line. orq drops the rest and leaves a note on the line. |
-| `RUN_MAX_HOURS` | `168` (a week) | How long a line may run, and the most a line's `time` may ask for. orq stops a line that runs longer, keeps its logs and outputs, and ends it as `error`. `0` means no limit. |
 | `USER_DATA_MAX_GB` | `0` | What all of a user's runs may keep, in GB. A user at the limit can't start a run until they delete one. `0` means no limit. |
-| `RUN_PIDS` | `512` | The limit on processes in each container. `0` means no limit. |
 | `REDIS_URL` | required | `redis://[:password@]host:port/db` of a Redis, Valkey or KeyDB |
-| `SESSION_TTL` | `12h` | How long a session of the Maestro page lasts |
-| `KEY_TTL` | `2160h` (90 days) | How long a Maestro key works after it was issued. `0` means keys never expire. |
 | `COOKIE_SECURE` | `true`, or `false` with `MODE=dev` | Set it to `false` only when you serve over plain http. |
 | `OIDC_ISSUER` | required | The issuer URL. It must serve `/.well-known/openid-configuration`. |
 | `OIDC_CLIENT_ID` | required | |
@@ -35,6 +27,26 @@
 | `ADMIN_EMAILS` | empty | Emails of users who are administrators whatever their roles, separated by commas |
 | `MACHINE_SECRET` | empty | Encrypts the stored SSH keys. At least 32 characters. While it is empty, machines are turned off. |
 | `MACHINE_PROXY_COMMANDS` | `false` | Allows machines reached through a proxy command, which runs on the orq server |
+
+### Variables that give a setting its first value
+
+These were limits of their own before Admin › Settings had them. Each one
+that is set gives its setting a first value the first time orq starts with
+it. From then on the setting is what an administrator saves on the page,
+and the variable no longer counts. A setting whose variable was never set
+starts at its default. [Choosing the policies](../admin/policies.md) lists
+the settings.
+
+| Variable | Setting | As |
+| --- | --- | --- |
+| `RUN_MAX_HOURS` | `run_max_hours` | hours |
+| `RUN_PIDS` | `run_pids` | processes |
+| `RUN_OUTPUT_MAX_MB` | `run_output_max_mb` | MB |
+| `BUILD_TIMEOUT` | `build_timeout_minutes` | a duration, such as `45m` |
+| `BUILDS_AT_ONCE` | `builds_at_once` | builds |
+| `SESSION_TTL` | `session_ttl_hours` | a duration, such as `12h` |
+| `KEY_TTL` | `key_ttl_days` | a duration, such as `2160h` |
+| `DB_BACKUPS_KEPT` | `db_backups_kept` | copies |
 
 [Deploying Maestro](../admin/deploy.md) and
 [The identity provider](../admin/identity.md) say which of these a new

@@ -255,7 +255,7 @@ streaming <code>podman save</code> into <code>podman load</code> over SSH, gzipp
 stays on the machine for the next run.</p>
 <h3 id="starting-containers"><a class="header" href="#starting-containers">Starting containers</a></h3>
 <p>orq starts each container with the line's cores, memory and environment,
-and a limit on processes, which is <code>RUN_PIDS</code> and 512 by default.</p>
+and a limit on processes, which is the setting <code>run_pids</code>, 512 by default.</p>
 <p>It always uses the engine's file log driver, <code>k8s-file</code> for Podman and
 <code>json-file</code> for Docker, whatever the machine's default is. Under journald,
 the user the engine runs as may not be allowed to read the journal, and the

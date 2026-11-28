@@ -120,6 +120,35 @@ build keeps what it read, so a change applies to builds made after it.
 | --- | --- | --- | --- |
 | `line_cpus` | 1 | 1 to 1024 | The cores a line gets when its `maestro.toml` doesn't say |
 | `line_memory_mb` | 512 | 6 to 16777216 | The memory a line gets when its `maestro.toml` doesn't say |
+| `run_max_hours` | 168 | 0 to 87600 | The longest a line may run, and the most its `time` may ask for. orq stops a line that runs longer, keeps its logs and outputs, and ends it as `error`. 0 means no limit. |
+| `run_pids` | 512 | 0 to 4194304 | The most processes a line's container may have at once. 0 means no limit. |
+| `run_output_max_mb` | 1024 | 1 to 4194304 | The most a line keeps of its logs and outputs together. orq drops the rest and leaves a note on the line. |
+
+### Builds
+
+| Setting | Default | Bounds | What it is |
+| --- | --- | --- | --- |
+| `build_timeout_minutes` | 30 | 1 to 1440 | The longest a build may take |
+| `builds_at_once` | 2 | 0 to 100 | How many builds a user may have running at once. 0 means no limit. |
+
+### Signing in
+
+| Setting | Default | Bounds | What it is |
+| --- | --- | --- | --- |
+| `session_ttl_hours` | 12 | 1 to 8760 | How long a session on the Maestro page lasts after signing in |
+| `key_ttl_days` | 90 | 0 to 3650 | How long a Maestro key works after it was issued. 0 means for ever. A change applies to the keys already out. |
+
+### The server
+
+| Setting | Default | Bounds | What it is |
+| --- | --- | --- | --- |
+| `db_backups_kept` | 7 | 0 to 3650 | How many daily copies of the database are kept, when `DB_BACKUP_DIR` is set. 0 keeps every one. |
+
+The settings under Lines, Builds, Signing in and The server were variables
+of orq's environment before. Each variable that is set gives its setting a
+first value, and from then on the page decides. [Environment
+variables](../reference/env.md#variables-that-give-a-setting-its-first-value)
+lists them.
 
 ## Checking what is in force
 

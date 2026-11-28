@@ -238,7 +238,7 @@ shared output has the digest of the copy collected last. Files kept before
 Maestro took digests have none.</p>
 <h2 id="how-much-is-kept"><a class="header" href="#how-much-is-kept">How much is kept</a></h2>
 <p>Maestro keeps up to 1 GB of logs and outputs for each line, unless your
-administrator set another limit with <code>RUN_OUTPUT_MAX_MB</code>. It drops what goes
+administrator set another limit (<code>run_output_max_mb</code>). It drops what goes
 over, and the line carries a note that its logs or outputs were cut.</p>
 <h2 id="how-long-it-is-kept"><a class="header" href="#how-long-it-is-kept">How long it is kept</a></h2>
 <p>A run's files stay until you delete the run with <code>maestro runs rm &lt;run&gt;</code>,

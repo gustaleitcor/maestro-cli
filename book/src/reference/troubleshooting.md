@@ -18,7 +18,7 @@ message gives. It forgets the key you had for the other server.
 ### "this Maestro key expired; run `maestro login`"
 
 A Maestro key works for 90 days after it was issued, unless your
-administrator set another length (`KEY_TTL`). Run `maestro login` for a new
+administrator set another length (`key_ttl_days`). Run `maestro login` for a new
 key. `maestro keys` shows when each of your keys expires.
 
 ### The keyring asks for a password every time, or there is no keyring
@@ -141,7 +141,7 @@ The program buffers what it prints. In Python, start it with `-u`, set
 ### Logs or outputs stop early, with a note that they were cut
 
 A line keeps at most 1 GB of logs and outputs, unless the administrator
-changed `RUN_OUTPUT_MAX_MB`.
+changed `run_output_max_mb`.
 
 ## Machines, for administrators
 

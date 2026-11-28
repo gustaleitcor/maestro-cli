@@ -192,7 +192,7 @@ the one that issued your key. Run the <code>maestro login --server</code> comman
 message gives. It forgets the key you had for the other server.</p>
 <h3 id="this-maestro-key-expired-run-maestro-login"><a class="header" href="#this-maestro-key-expired-run-maestro-login">"this Maestro key expired; run <code>maestro login</code>"</a></h3>
 <p>A Maestro key works for 90 days after it was issued, unless your
-administrator set another length (<code>KEY_TTL</code>). Run <code>maestro login</code> for a new
+administrator set another length (<code>key_ttl_days</code>). Run <code>maestro login</code> for a new
 key. <code>maestro keys</code> shows when each of your keys expires.</p>
 <h3 id="the-keyring-asks-for-a-password-every-time-or-there-is-no-keyring"><a class="header" href="#the-keyring-asks-for-a-password-every-time-or-there-is-no-keyring">The keyring asks for a password every time, or there is no keyring</a></h3>
 <p>Sign in with <code>maestro login --store-in-file</code>, which keeps the key in the
@@ -276,7 +276,7 @@ has none.</p>
 <code>PYTHONUNBUFFERED=1</code> in the image, or print with <code>flush=True</code>.</p>
 <h3 id="logs-or-outputs-stop-early-with-a-note-that-they-were-cut"><a class="header" href="#logs-or-outputs-stop-early-with-a-note-that-they-were-cut">Logs or outputs stop early, with a note that they were cut</a></h3>
 <p>A line keeps at most 1 GB of logs and outputs, unless the administrator
-changed <code>RUN_OUTPUT_MAX_MB</code>.</p>
+changed <code>run_output_max_mb</code>.</p>
 <h2 id="machines-for-administrators"><a class="header" href="#machines-for-administrators">Machines, for administrators</a></h2>
 <h3 id="a-machine-shows-as-unreachable"><a class="header" href="#a-machine-shows-as-unreachable">A machine shows as unreachable</a></h3>
 <p>The machine's error says why. The usual reasons are:</p>

@@ -27,9 +27,12 @@ Then configure orq with these variables:
 | `OIDC_ALLOWED_ROLES` | empty | Separated by commas. When empty, anyone the provider authenticates can sign in. |
 | `VIEW_URL` | The first of `ALLOWED_ORIGINS` | Where the Maestro page is served. Sign-ins return there. |
 | `REDIS_URL` | required | `redis://[:password@]host:port/db` of the Redis, Valkey or KeyDB that keeps sessions |
-| `SESSION_TTL` | `12h` | How long a Maestro session lasts |
-| `KEY_TTL` | `2160h` (90 days) | How long a Maestro key works after it was issued. `0` means keys never expire. |
 | `COOKIE_SECURE` | `true`, or `false` with `MODE=dev` | Set it to `false` only when you serve over plain http. |
+
+How long a session and a key last are settings, `session_ttl_hours` (12
+by default) and `key_ttl_days` (90; 0 for keys that never expire), under
+Admin › Settings › Signing in. A change of `key_ttl_days` applies to the
+keys already out, since each expires that long after it was issued.
 
 The page needs `VITE_ORQ_URL`, and optionally `VITE_IDP_NAME` for the label
 of the sign-in button.
@@ -63,7 +66,7 @@ session running until it expires.
 
 The CLI doesn't use sessions. `maestro login` has the user approve a code on
 the page, and orq then gives the CLI a Maestro key of its own. orq stores
-only the key's hash. A key expires `KEY_TTL` after it was issued, 90 days by
+only the key's hash. A key expires `key_ttl_days` after it was issued, 90 days by
 default.
 
 A key can be revoked three ways. Its owner revokes it with `maestro keys rm`,
@@ -73,5 +76,5 @@ at once.
 
 Whether a user is an administrator is read from their row in `users` on every
 request. That row is as fresh as their last sign-in on the page. A user
-removed at the identity provider keeps a working key for at most `KEY_TTL`,
+removed at the identity provider keeps a working key for at most `key_ttl_days`,
 so revoke their keys when you remove them.
