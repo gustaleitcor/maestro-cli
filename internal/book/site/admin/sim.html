@@ -194,6 +194,25 @@ go run ./cmd/sim evaluate -cpus 30 -memory 61440 -lambda-j 1h -lambda-o 1h &lt; 
 <p><code>sim generate</code> writes a workload: runs of lines that users submit over a
 number of hours. The <code>group</code> column puts each user in a group. A workload
 without that column has every user in group 1.</p>
+<p>Each user submits runs at random times, two an hour on average
+(<code>-runs-per-hour</code>). A run has from <code>-min-lines</code> to <code>-max-lines</code> lines, 1 to
+20 by default, and all its lines ask for the same cores, 1 to <code>-max-cpus</code>.
+The other flags shape the workload for a scenario:</p>
+<div class="table-wrapper"><table><thead><tr><th>Flag</th><th>What it does</th></tr></thead><tbody>
+<tr><td><code>-memory-per-cpu 2048</code></td><td>MB per core. With <code>512:8192</code>, each run draws its own amount, so memory no longer follows the cores.</td></tr>
+<tr><td><code>-duration exponential</code></td><td>How durations are drawn, with the mean <code>-mean-duration</code>. <code>lognormal</code> (with <code>-sigma</code>) and <code>pareto</code> (with <code>-alpha</code>, above 1) give a few very long lines among many short ones.</td></tr>
+<tr><td><code>-machines a:8:16384,b:8:16384</code> with <code>-restricted 0.3:2</code></td><td>30% of runs may use only 2 of those machines, drawn for each run, as a <code>maestro.toml</code> naming machines would. Only the machines' names are used.</td></tr>
+<tr><td><code>-first-user 9</code></td><td>Numbers the users from 9, so that a workload made apart can be merged with others</td></tr>
+</tbody></table>
+</div>
+<p><code>sim merge</code> joins workloads into one, in order of arrival. To have one user
+submit a much larger run than the others:</p>
+<pre><code class="language-sh">go run ./cmd/sim generate -users 4 -seed 3 &gt; others.csv
+go run ./cmd/sim generate -users 1 -first-user 5 -min-lines 200 -max-lines 300 -runs-per-hour 0.2 -seed 3 &gt; heavy.csv
+go run ./cmd/sim merge others.csv heavy.csv &gt; workload.csv
+</code></pre>
+<p>The same flags and seed give the same workload. With none of the flags
+above, a seed gives the same workload it gave before they existed.</p>
 <h2 id="the-machines"><a class="header" href="#the-machines">The machines</a></h2>
 <p><code>-machines</code> takes a list separated by commas. Each machine is written
 <code>name:cpus:memory[:reserve_cpus:reserve_memory][@speed]</code>, with memory in MB.</p>

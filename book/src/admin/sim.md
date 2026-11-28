@@ -19,6 +19,30 @@ go run ./cmd/sim evaluate -cpus 30 -memory 61440 -lambda-j 1h -lambda-o 1h < lin
 number of hours. The `group` column puts each user in a group. A workload
 without that column has every user in group 1.
 
+Each user submits runs at random times, two an hour on average
+(`-runs-per-hour`). A run has from `-min-lines` to `-max-lines` lines, 1 to
+20 by default, and all its lines ask for the same cores, 1 to `-max-cpus`.
+The other flags shape the workload for a scenario:
+
+| Flag | What it does |
+| --- | --- |
+| `-memory-per-cpu 2048` | MB per core. With `512:8192`, each run draws its own amount, so memory no longer follows the cores. |
+| `-duration exponential` | How durations are drawn, with the mean `-mean-duration`. `lognormal` (with `-sigma`) and `pareto` (with `-alpha`, above 1) give a few very long lines among many short ones. |
+| `-machines a:8:16384,b:8:16384` with `-restricted 0.3:2` | 30% of runs may use only 2 of those machines, drawn for each run, as a `maestro.toml` naming machines would. Only the machines' names are used. |
+| `-first-user 9` | Numbers the users from 9, so that a workload made apart can be merged with others |
+
+`sim merge` joins workloads into one, in order of arrival. To have one user
+submit a much larger run than the others:
+
+```sh
+go run ./cmd/sim generate -users 4 -seed 3 > others.csv
+go run ./cmd/sim generate -users 1 -first-user 5 -min-lines 200 -max-lines 300 -runs-per-hour 0.2 -seed 3 > heavy.csv
+go run ./cmd/sim merge others.csv heavy.csv > workload.csv
+```
+
+The same flags and seed give the same workload. With none of the flags
+above, a seed gives the same workload it gave before they existed.
+
 ## The machines
 
 `-machines` takes a list separated by commas. Each machine is written
