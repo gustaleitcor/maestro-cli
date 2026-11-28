@@ -13,31 +13,13 @@ var forgeNamePattern = regexp.MustCompile(`^[a-z0-9][a-z0-9._-]*$`)
 
 var ErrNoForgeToken = errors.New("no token stored for this forge")
 
-const legacyForgeName = "github"
-
-// Forges returns the configured forges. The first call after upgrading from
-// a CLI that only knew GitHub turns its stored token into a forge named
-// "github", so nobody has to log in again.
+// Forges returns the configured forges.
 func Forges() ([]Forge, error) {
 	cfg, err := readConfigFile()
 	if err != nil {
 		return nil, err
 	}
-	if len(cfg.Forges) > 0 {
-		return cfg.Forges, nil
-	}
-
-	token, err := LoadGitHubToken()
-	if err != nil {
-		return nil, nil
-	}
-	if err := AddForge(Forge{Name: legacyForgeName, Kind: "github"}, token); err != nil {
-		return nil, fmt.Errorf("migrating the stored GitHub token: %w", err)
-	}
-	if err := DeleteGitHubToken(); err != nil {
-		return nil, fmt.Errorf("migrating the stored GitHub token: %w", err)
-	}
-	return []Forge{{Name: legacyForgeName, Kind: "github"}}, nil
+	return cfg.Forges, nil
 }
 
 func AddForge(f Forge, token string) error {

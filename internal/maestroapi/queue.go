@@ -15,8 +15,7 @@ import (
 // everyone's, from 0 to 1, as the scheduler weighs it. Groups are how many
 // of each group's lines are queued, how many of those are heads and how
 // many are assigned: the caller's group, or every group for an
-// administrator. A server from before groups sends none, and one from
-// before the three queues counts staged lines too, with no heads.
+// administrator.
 type Queue struct {
 	Totals map[string]int64 `json:"totals"`
 	Users  []struct {
@@ -39,17 +38,13 @@ type Queue struct {
 	AtCeiling   bool  `json:"at_ceiling"`
 }
 
-// QueueGroup is one group's waiting lines. Staged and Capacity are only
-// from a server from before the three queues: its staged lines, out of
-// how many it could have.
+// QueueGroup is one group's waiting lines.
 type QueueGroup struct {
 	ID       int64  `json:"id"`
 	Name     string `json:"name"`
 	Queued   int64  `json:"queued"`
 	Heads    int64  `json:"heads"`
 	Assigned int64  `json:"assigned"`
-	Staged   int64  `json:"staged,omitempty"`
-	Capacity int    `json:"capacity,omitempty"`
 }
 
 // Usage is what one user's lines used each day, UTC, counted as they end.

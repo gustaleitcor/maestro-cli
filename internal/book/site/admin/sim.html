@@ -240,8 +240,6 @@ above, a seed gives the same workload it gave before they existed.</p>
 per user" sets it on the Maestro page. It is 0, no ceiling, by default.
 <code>sim run</code>, <code>sim replay</code> and <code>sim grid</code> all take it, and <code>sim grid</code> takes one
 value.</p>
-<p>A file from before the three queues still works. Its <code>select</code> is read as
-<code>dispatcher</code>, and its <code>allocate</code> and <code>staged_capacity</code> are ignored.</p>
 <p>A simulated line starts the moment it is chosen. A real line first waits
 for its image to be copied and its container to be created, which the
 simulation leaves out.</p>
@@ -257,9 +255,6 @@ simulation leaves out.</p>
 <li>the objective Z = F + λ_J·Φ_J + λ_O·Φ_O</li>
 <li>for an export, how much the run time of repeated tasks varied</li>
 </ul>
-<p>An export from before the three queues has a <code>staged</code> column, which
-<code>sim evaluate</code> skips. Its lines' time queued then runs to when they were
-assigned.</p>
 <p>The objective has three parts.</p>
 <div class="table-wrapper"><table><thead><tr><th>Part</th><th>What it is</th></tr></thead><tbody>
 <tr><td>F</td><td>The mean time from a run's submission to the end of its last line</td></tr>

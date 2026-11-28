@@ -294,21 +294,12 @@ build keeps what it read, so a change applies to builds made after it.</p>
 <tr><td><code>db_backups_kept</code></td><td>7</td><td>0 to 3650</td><td>How many daily copies of the database are kept, when <code>DB_BACKUP_DIR</code> is set. 0 keeps every one.</td></tr>
 </tbody></table>
 </div>
-<p>The settings under Lines, Builds, Signing in and The server were variables
-of orq's environment before. Each variable that is set gives its setting a
-first value, and from then on the page decides. <a href="../reference/env.html#variables-that-give-a-setting-its-first-value">Environment
-variables</a>
-lists them.</p>
 <h2 id="checking-what-is-in-force"><a class="header" href="#checking-what-is-in-force">Checking what is in force</a></h2>
 <p><code>maestro settings</code> prints the saved settings for any user, and
 <code>maestro queue</code> ends with a one-line summary of them.</p>
 <p>Each line records the settings it was assigned under and the group its user
 was in. An export that spans a change of settings therefore still says which
 settings served which line.</p>
-<p>Settings saved before orq had three queues had a <code>select</code> policy, which
-chose among a group's users. orq reads it as the <code>dispatcher</code> policy, so a
-<code>pq</code> there stays <code>pq</code>. Their <code>allocate</code> and <code>staged_capacity</code> no longer set
-anything.</p>
 <p>If orq can't read the saved settings after an upgrade, it falls back to
 FIFO in every queue so that lines keep starting, and its log says why. Save
 the settings again to fix it.</p>

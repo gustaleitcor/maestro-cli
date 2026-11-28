@@ -272,11 +272,10 @@ func parseID(arg, what string) (int64, error) {
 	return id, nil
 }
 
-// lineCounts says how many lines are in each status. staged is only from a
-// server from before the three queues, and is shown as it answers.
+// lineCounts says how many lines are in each status.
 func lineCounts(counts map[string]int) string {
 	var parts []string
-	for _, status := range []string{"queued", "staged", "assigned", "starting", "running", "succeeded", "failed", "error", "cancelled"} {
+	for _, status := range []string{"queued", "assigned", "starting", "running", "succeeded", "failed", "error", "cancelled"} {
 		if n := counts[status]; n > 0 {
 			parts = append(parts, fmt.Sprintf("%d %s", n, status))
 		}
@@ -752,7 +751,7 @@ func pickLine(run *maestroapi.Run, args []string) (maestroapi.RunLine, error) {
 // lineWaiting is whether a line hasn't started printing yet.
 func lineWaiting(status string) bool {
 	switch status {
-	case "queued", "staged", "assigned", "starting":
+	case "queued", "assigned", "starting":
 		return true
 	}
 	return false
@@ -797,13 +796,6 @@ func followLine(ctx context.Context, runID int64, l maestroapi.RunLine, stdout, 
 	}
 	if err != nil {
 		return err
-	}
-	// The stream ends when the line does. If it still runs, the server
-	// answered what it had and no more: it is from before follow.
-	if run, err := maestroapi.GetRun(ctx, maestroKey, runID); err == nil {
-		if now, err := pickLine(run, []string{strconv.FormatInt(l.Line, 10)}); err == nil && now.Status == "running" {
-			fmt.Fprintln(stderr, warnStyle.Render("This Maestro server can't follow logs. That is what the line had printed so far."))
-		}
 	}
 	return nil
 }

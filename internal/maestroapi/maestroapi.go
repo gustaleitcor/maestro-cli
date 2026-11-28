@@ -244,16 +244,11 @@ type Limit struct {
 
 // Scheduler is how waiting lines are chosen and given machines: the three
 // policies and their parameters. User and Dispatcher are fifo, lcfs, siro
-// or pq; Machine may also fit lines in what a machine has free. A server
-// from before the three queues sends Select, Allocate and StagedCapacity
-// (per group) in place of Dispatcher.
+// or pq; Machine may also fit lines in what a machine has free.
 type Scheduler struct {
 	User           string  `json:"user"`
-	Dispatcher     string  `json:"dispatcher,omitempty"`
+	Dispatcher     string  `json:"dispatcher"`
 	Machine        string  `json:"machine"`
-	Select         string  `json:"select,omitempty"`
-	Allocate       string  `json:"allocate,omitempty"`
-	StagedCapacity int     `json:"staged_capacity,omitempty"`
 	Depth          int     `json:"depth"`
 	CPUWeight      float64 `json:"cpu_weight"`
 	MemoryWeight   float64 `json:"memory_weight"`
@@ -262,9 +257,8 @@ type Scheduler struct {
 	HorizonMinutes float64 `json:"horizon_minutes"`
 	Share          string  `json:"share"`
 	HalfLifeHours  float64 `json:"half_life_hours"`
-	// WindowHours is 0 from a server from before the window.
-	WindowHours float64 `json:"window_hours,omitempty"`
-	Seed        uint64  `json:"seed"`
+	WindowHours    float64 `json:"window_hours"`
+	Seed           uint64  `json:"seed"`
 }
 
 // Machine is a host containers can run on. Status is ready when

@@ -14,7 +14,6 @@ import (
 const (
 	service = "maestro-cli"
 
-	githubKeyringUser  = "github_token" // legacy: migrated to a forge named "github"
 	maestroKeyringUser = "maestro_key"
 	forgeKeyringPrefix = "forge:"
 
@@ -25,13 +24,10 @@ const (
 	fileEnvFlag = "MAESTRO_FORCE_FILE_STORE" // set to "1" to skip keyring and force file storage
 )
 
-var ErrNoGitHubToken = errors.New("no github token found; run `maestro login` first")
-
 var ErrNoMaestroKey = errors.New("not signed in to Maestro")
 
 type Config struct {
-	GitHubToken string `json:"github_token,omitempty"`
-	MaestroKey  string `json:"maestro_key,omitempty"`
+	MaestroKey string `json:"maestro_key,omitempty"`
 	// Server is the Maestro server the key was minted by, wherever the key
 	// itself is kept; empty for a key stored before servers were.
 	Server string `json:"server,omitempty"`
@@ -105,18 +101,6 @@ func UseFileStore(on bool) error {
 	return writeConfigFile(cfg)
 }
 
-func SaveGitHubToken(token string) error {
-	return saveSecret(githubKeyringUser, token, func(c *Config) *string { return &c.GitHubToken })
-}
-
-func LoadGitHubToken() (string, error) {
-	return loadSecret(githubKeyringUser, ErrNoGitHubToken, func(c *Config) string { return c.GitHubToken })
-}
-
-func DeleteGitHubToken() error {
-	return deleteSecret(githubKeyringUser, func(c *Config) *string { return &c.GitHubToken })
-}
-
 // SaveMaestroKey keeps the key server minted, and which server that was.
 func SaveMaestroKey(server, key string) error {
 	if err := saveSecret(maestroKeyringUser, key, func(c *Config) *string { return &c.MaestroKey }); err != nil {
@@ -179,7 +163,6 @@ func Reset() error {
 
 	if useKeyring() {
 		_ = keyring.Delete(service, maestroKeyringUser)
-		_ = keyring.Delete(service, githubKeyringUser)
 		for _, f := range cfg.Forges {
 			_ = keyring.Delete(service, forgeKeyringPrefix+f.Name)
 		}

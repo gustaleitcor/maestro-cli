@@ -23,7 +23,7 @@ and capacity.
 | --- | --- |
 | `maestro.toml` | Two `lines`, a `generator`, `cpus`, `memory`, `timeout`, `retries`, an `env` variable, and `outputs_layout = "shared"` for one `results/` folder |
 | `genvrs.py` | Reads every file in `instances/` and yields three lines for each, with the capacity scaled by 0.25, 0.5 and 2 |
-| `main.py` | Solves one instance, with as many solver threads as `MAESTRO_CPUS` says, and stops searching before `MAESTRO_TIME` runs out |
+| `main.py` | Solves one instance, with as many solver threads as `MAESTRO_CPUS` says, and stops searching before `MAESTRO_TIMEOUT` runs out |
 | `requirements.txt` | The solver, installed by the Dockerfile |
 
 The generator gives larger instances more than the rest. An instance with
@@ -33,13 +33,13 @@ gets 10 seconds. The generator also prints one line for each instance, which
 shows up in the build log.
 
 Every line may run for 2 minutes (`timeout = 2`). `main.py` reads that from
-`MAESTRO_TIME` and ends its search 15 seconds before, so the line
+`MAESTRO_TIMEOUT` and ends its search 15 seconds before, so the line
 `large --time-limit 120` stops on its own and still writes its best
 solution:
 
 ```python
 seconds = args.time_limit
-if (limit := int(os.environ.get("MAESTRO_TIME", "0"))) > 0:
+if (limit := int(os.environ.get("MAESTRO_TIMEOUT", "0"))) > 0:
     seconds = min(seconds, max(1, limit - 15))
 ```
 

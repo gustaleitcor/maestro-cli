@@ -1,8 +1,6 @@
 package config
 
 import (
-	"os"
-	"path/filepath"
 	"testing"
 )
 
@@ -64,41 +62,6 @@ func TestForgesRoundTrip(t *testing.T) {
 
 	if err := AddForge(Forge{Name: "Bad Name", Kind: "github"}, "t"); err == nil {
 		t.Error("AddForge should reject a name with spaces and capitals")
-	}
-}
-
-func TestLegacyGitHubTokenMigrates(t *testing.T) {
-	dir := isolate(t)
-
-	base, err := os.UserConfigDir()
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err := os.MkdirAll(filepath.Join(base, appDirName), 0o700); err != nil {
-		t.Fatal(err)
-	}
-	legacy := `{"github_token":"ghp_old","maestro_key":"mk_old"}`
-	if err := os.WriteFile(filepath.Join(base, appDirName, configFile), []byte(legacy), 0o600); err != nil {
-		t.Fatal(err)
-	}
-
-	forges, err := Forges()
-	if err != nil || len(forges) != 1 || forges[0].Name != "github" || forges[0].Kind != "github" {
-		t.Fatalf("Forges() after upgrade = %+v, %v (config dir %s)", forges, err, dir)
-	}
-	if token, err := ForgeToken("github"); err != nil || token != "ghp_old" {
-		t.Errorf("ForgeToken(github) = %q, %v", token, err)
-	}
-	if _, err := LoadGitHubToken(); err == nil {
-		t.Error("the legacy github_token should be gone after migrating")
-	}
-	if key, err := LoadMaestroKey(""); err != nil || key != "mk_old" {
-		t.Errorf("migration clobbered the Maestro key: %q, %v", key, err)
-	}
-
-	// A second call finds the forge and has nothing left to migrate.
-	if forges, err := Forges(); err != nil || len(forges) != 1 {
-		t.Errorf("Forges() second call = %+v, %v", forges, err)
 	}
 }
 

@@ -79,9 +79,6 @@ per user" sets it on the Maestro page. It is 0, no ceiling, by default.
 `sim run`, `sim replay` and `sim grid` all take it, and `sim grid` takes one
 value.
 
-A file from before the three queues still works. Its `select` is read as
-`dispatcher`, and its `allocate` and `staged_capacity` are ignored.
-
 A simulated line starts the moment it is chosen. A real line first waits
 for its image to be copied and its container to be created, which the
 simulation leaves out.
@@ -98,10 +95,6 @@ simulation leaves out.
 - Jain's index of the users' slowdowns
 - the objective Z = F + λ_J·Φ_J + λ_O·Φ_O
 - for an export, how much the run time of repeated tasks varied
-
-An export from before the three queues has a `staged` column, which
-`sim evaluate` skips. Its lines' time queued then runs to when they were
-assigned.
 
 The objective has three parts.
 

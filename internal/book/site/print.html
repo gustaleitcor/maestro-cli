@@ -557,8 +557,6 @@ program that needs a shell can be a shell script.</p>
 </code></pre>
 <p>A run has at most 5000 lines. When a list gets long or follows a pattern, a
 <a href="repo/generator.html">generator</a> can compute it.</p>
-<p><code>lines</code> was called <code>parameters</code> before. Maestro still reads a
-<code>maestro.toml</code> that says <code>parameters</code>, and refuses one that has both.</p>
 <h2 id="outputs"><a class="header" href="#outputs"><code>outputs</code></a></h2>
 <pre><code class="language-toml">outputs = ["out.txt", "results/", "plots/summary.png"]
 </code></pre>
@@ -600,13 +598,10 @@ more:</p>
 <p>When a line runs longer than its <code>timeout</code>, Maestro stops it, keeps its
 logs and outputs, and ends it as <code>error</code> with the note "stopped after 2h,
 the timeout this line asked for". The program finds its time in seconds in
-<a href="repo/container.html#what-maestro-tells-the-program"><code>MAESTRO_TIME</code></a>, so it can
+<a href="repo/container.html#what-maestro-tells-the-program"><code>MAESTRO_TIMEOUT</code></a>, so it can
 stop on its own a little before and write what it has. The template's
 <code>knapsack</code> branch does this for its solver, as
 <a href="repo/examples.html#knapsack-a-solver-job">Fuller examples</a> shows.</p>
-<p><code>timeout</code> was called <code>time</code> before, and was written as a duration such as
-<code>"90m"</code>. Maestro still reads a <code>maestro.toml</code> that says <code>time</code>, and refuses
-one that has both.</p>
 <h2 id="retries"><a class="header" href="#retries"><code>retries</code></a></h2>
 <pre><code class="language-toml">retries = 2   # default: 0
 </code></pre>
@@ -676,10 +671,6 @@ that ends within hours doesn't need it.</p>
 it was in the middle of writing can be cut short. A program that writes its
 results to a new file and then renames it over the old one leaves a whole
 file to copy.</p>
-<p><code>outputs_mode = "continuous"</code> was asked for before with <code>outputs_every</code>, a
-duration of at least <code>"10m"</code> such as <code>"30m"</code>, which also set how often.
-Maestro still reads a <code>maestro.toml</code> with <code>outputs_every</code>, at the interval
-it gives, and refuses one that has both.</p>
 <h2 id="dockerfile"><a class="header" href="#dockerfile"><code>dockerfile</code></a></h2>
 <pre><code class="language-toml">dockerfile = "docker/Dockerfile"
 </code></pre>
@@ -824,7 +815,7 @@ ends, Maestro keeps its logs and outputs and removes it.</p>
 <tr><td><code>MAESTRO_LINE</code></td><td>The line's number in the run, starting at 1</td></tr>
 <tr><td><code>MAESTRO_CPUS</code></td><td>The line's <code>cpus</code></td></tr>
 <tr><td><code>MAESTRO_MEMORY</code></td><td>The line's <code>memory</code>, in MB</td></tr>
-<tr><td><code>MAESTRO_TIME</code></td><td>The seconds the line may run, from its <code>timeout</code> or the server's limit. <code>0</code> means no limit.</td></tr>
+<tr><td><code>MAESTRO_TIMEOUT</code></td><td>The seconds the line may run, from its <code>timeout</code> or the server's limit. <code>0</code> means no limit.</td></tr>
 <tr><td><code>MAESTRO_OUTPUTS</code></td><td>The line's <code>outputs</code>, one path on each text line</td></tr>
 </tbody></table>
 </div>
@@ -937,7 +928,7 @@ and capacity.</p>
 <div class="table-wrapper"><table><thead><tr><th>File</th><th>What it shows</th></tr></thead><tbody>
 <tr><td><code>maestro.toml</code></td><td>Two <code>lines</code>, a <code>generator</code>, <code>cpus</code>, <code>memory</code>, <code>timeout</code>, <code>retries</code>, an <code>env</code> variable, and <code>outputs_layout = "shared"</code> for one <code>results/</code> folder</td></tr>
 <tr><td><code>genvrs.py</code></td><td>Reads every file in <code>instances/</code> and yields three lines for each, with the capacity scaled by 0.25, 0.5 and 2</td></tr>
-<tr><td><code>main.py</code></td><td>Solves one instance, with as many solver threads as <code>MAESTRO_CPUS</code> says, and stops searching before <code>MAESTRO_TIME</code> runs out</td></tr>
+<tr><td><code>main.py</code></td><td>Solves one instance, with as many solver threads as <code>MAESTRO_CPUS</code> says, and stops searching before <code>MAESTRO_TIMEOUT</code> runs out</td></tr>
 <tr><td><code>requirements.txt</code></td><td>The solver, installed by the Dockerfile</td></tr>
 </tbody></table>
 </div>
@@ -947,11 +938,11 @@ to search. A smaller one keeps the 1 core and 512 MB of <code>maestro.toml</code
 gets 10 seconds. The generator also prints one line for each instance, which
 shows up in the build log.</p>
 <p>Every line may run for 2 minutes (<code>timeout = 2</code>). <code>main.py</code> reads that from
-<code>MAESTRO_TIME</code> and ends its search 15 seconds before, so the line
+<code>MAESTRO_TIMEOUT</code> and ends its search 15 seconds before, so the line
 <code>large --time-limit 120</code> stops on its own and still writes its best
 solution:</p>
 <pre><code class="language-python">seconds = args.time_limit
-if (limit := int(os.environ.get("MAESTRO_TIME", "0"))) &gt; 0:
+if (limit := int(os.environ.get("MAESTRO_TIMEOUT", "0"))) &gt; 0:
     seconds = min(seconds, max(1, limit - 15))
 </code></pre>
 <p>A solve can start over from the beginning, so each line has <code>retries = 2</code>
@@ -2508,21 +2499,12 @@ build keeps what it read, so a change applies to builds made after it.</p>
 <tr><td><code>db_backups_kept</code></td><td>7</td><td>0 to 3650</td><td>How many daily copies of the database are kept, when <code>DB_BACKUP_DIR</code> is set. 0 keeps every one.</td></tr>
 </tbody></table>
 </div>
-<p>The settings under Lines, Builds, Signing in and The server were variables
-of orq's environment before. Each variable that is set gives its setting a
-first value, and from then on the page decides. <a href="admin/../reference/env.html#variables-that-give-a-setting-its-first-value">Environment
-variables</a>
-lists them.</p>
 <h2 id="checking-what-is-in-force"><a class="header" href="#checking-what-is-in-force">Checking what is in force</a></h2>
 <p><code>maestro settings</code> prints the saved settings for any user, and
 <code>maestro queue</code> ends with a one-line summary of them.</p>
 <p>Each line records the settings it was assigned under and the group its user
 was in. An export that spans a change of settings therefore still says which
 settings served which line.</p>
-<p>Settings saved before orq had three queues had a <code>select</code> policy, which
-chose among a group's users. orq reads it as the <code>dispatcher</code> policy, so a
-<code>pq</code> there stays <code>pq</code>. Their <code>allocate</code> and <code>staged_capacity</code> no longer set
-anything.</p>
 <p>If orq can't read the saved settings after an upgrade, it falls back to
 FIFO in every queue so that lines keep starting, and its log says why. Save
 the settings again to fix it.</p>
@@ -2644,8 +2626,6 @@ above, a seed gives the same workload it gave before they existed.</p>
 per user" sets it on the Maestro page. It is 0, no ceiling, by default.
 <code>sim run</code>, <code>sim replay</code> and <code>sim grid</code> all take it, and <code>sim grid</code> takes one
 value.</p>
-<p>A file from before the three queues still works. Its <code>select</code> is read as
-<code>dispatcher</code>, and its <code>allocate</code> and <code>staged_capacity</code> are ignored.</p>
 <p>A simulated line starts the moment it is chosen. A real line first waits
 for its image to be copied and its container to be created, which the
 simulation leaves out.</p>
@@ -2661,9 +2641,6 @@ simulation leaves out.</p>
 <li>the objective Z = F + λ_J·Φ_J + λ_O·Φ_O</li>
 <li>for an export, how much the run time of repeated tasks varied</li>
 </ul>
-<p>An export from before the three queues has a <code>staged</code> column, which
-<code>sim evaluate</code> skips. Its lines' time queued then runs to when they were
-assigned.</p>
 <p>The objective has three parts.</p>
 <div class="table-wrapper"><table><thead><tr><th>Part</th><th>What it is</th></tr></thead><tbody>
 <tr><td>F</td><td>The mean time from a run's submission to the end of its last line</td></tr>
@@ -3832,24 +3809,6 @@ maestro.toml: outputs_layout "merged" must be "per-line" (each line's outputs ap
 <tr><td><code>MACHINE_PROXY_COMMANDS</code></td><td><code>false</code></td><td>Allows machines reached through a proxy command, which runs on the orq server</td></tr>
 </tbody></table>
 </div>
-<h3 id="variables-that-give-a-setting-its-first-value"><a class="header" href="#variables-that-give-a-setting-its-first-value">Variables that give a setting its first value</a></h3>
-<p>These were limits of their own before Admin › Settings had them. Each one
-that is set gives its setting a first value the first time orq starts with
-it. From then on the setting is what an administrator saves on the page,
-and the variable no longer counts. A setting whose variable was never set
-starts at its default. <a href="reference/../admin/policies.html">Choosing the policies</a> lists
-the settings.</p>
-<div class="table-wrapper"><table><thead><tr><th>Variable</th><th>Setting</th><th>As</th></tr></thead><tbody>
-<tr><td><code>RUN_MAX_HOURS</code></td><td><code>run_max_hours</code></td><td>hours</td></tr>
-<tr><td><code>RUN_PIDS</code></td><td><code>run_pids</code></td><td>processes</td></tr>
-<tr><td><code>RUN_OUTPUT_MAX_MB</code></td><td><code>run_output_max_mb</code></td><td>MB</td></tr>
-<tr><td><code>BUILD_TIMEOUT</code></td><td><code>build_timeout_minutes</code></td><td>a duration, such as <code>45m</code></td></tr>
-<tr><td><code>BUILDS_AT_ONCE</code></td><td><code>builds_at_once</code></td><td>builds</td></tr>
-<tr><td><code>SESSION_TTL</code></td><td><code>session_ttl_hours</code></td><td>a duration, such as <code>12h</code></td></tr>
-<tr><td><code>KEY_TTL</code></td><td><code>key_ttl_days</code></td><td>a duration, such as <code>2160h</code></td></tr>
-<tr><td><code>DB_BACKUPS_KEPT</code></td><td><code>db_backups_kept</code></td><td>copies</td></tr>
-</tbody></table>
-</div>
 <p><a href="reference/../admin/deploy.html">Deploying Maestro</a> and
 <a href="reference/../admin/identity.html">The identity provider</a> say which of these a new
 deployment has to set.</p>
@@ -3875,7 +3834,7 @@ shows how a program uses them.</p>
 <tr><td><code>MAESTRO_LINE</code></td><td>The line's number in the run, starting at 1</td></tr>
 <tr><td><code>MAESTRO_CPUS</code></td><td>The line's <code>cpus</code></td></tr>
 <tr><td><code>MAESTRO_MEMORY</code></td><td>The line's <code>memory</code>, in MB</td></tr>
-<tr><td><code>MAESTRO_TIME</code></td><td>The seconds the line may run, from its <code>timeout</code> or the server's limit. <code>0</code> means no limit.</td></tr>
+<tr><td><code>MAESTRO_TIMEOUT</code></td><td>The seconds the line may run, from its <code>timeout</code> or the server's limit. <code>0</code> means no limit.</td></tr>
 <tr><td><code>MAESTRO_OUTPUTS</code></td><td>The line's <code>outputs</code>, one path on each text line</td></tr>
 </tbody></table>
 </div><div style="break-before: page; page-break-before: always;"></div><h1 id="when-something-goes-wrong"><a class="header" href="#when-something-goes-wrong">When something goes wrong</a></h1>

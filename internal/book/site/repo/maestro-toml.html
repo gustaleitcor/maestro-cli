@@ -223,8 +223,6 @@ program that needs a shell can be a shell script.</p>
 </code></pre>
 <p>A run has at most 5000 lines. When a list gets long or follows a pattern, a
 <a href="generator.html">generator</a> can compute it.</p>
-<p><code>lines</code> was called <code>parameters</code> before. Maestro still reads a
-<code>maestro.toml</code> that says <code>parameters</code>, and refuses one that has both.</p>
 <h2 id="outputs"><a class="header" href="#outputs"><code>outputs</code></a></h2>
 <pre><code class="language-toml">outputs = ["out.txt", "results/", "plots/summary.png"]
 </code></pre>
@@ -266,13 +264,10 @@ more:</p>
 <p>When a line runs longer than its <code>timeout</code>, Maestro stops it, keeps its
 logs and outputs, and ends it as <code>error</code> with the note "stopped after 2h,
 the timeout this line asked for". The program finds its time in seconds in
-<a href="container.html#what-maestro-tells-the-program"><code>MAESTRO_TIME</code></a>, so it can
+<a href="container.html#what-maestro-tells-the-program"><code>MAESTRO_TIMEOUT</code></a>, so it can
 stop on its own a little before and write what it has. The template's
 <code>knapsack</code> branch does this for its solver, as
 <a href="examples.html#knapsack-a-solver-job">Fuller examples</a> shows.</p>
-<p><code>timeout</code> was called <code>time</code> before, and was written as a duration such as
-<code>"90m"</code>. Maestro still reads a <code>maestro.toml</code> that says <code>time</code>, and refuses
-one that has both.</p>
 <h2 id="retries"><a class="header" href="#retries"><code>retries</code></a></h2>
 <pre><code class="language-toml">retries = 2   # default: 0
 </code></pre>
@@ -342,10 +337,6 @@ that ends within hours doesn't need it.</p>
 it was in the middle of writing can be cut short. A program that writes its
 results to a new file and then renames it over the old one leaves a whole
 file to copy.</p>
-<p><code>outputs_mode = "continuous"</code> was asked for before with <code>outputs_every</code>, a
-duration of at least <code>"10m"</code> such as <code>"30m"</code>, which also set how often.
-Maestro still reads a <code>maestro.toml</code> with <code>outputs_every</code>, at the interval
-it gives, and refuses one that has both.</p>
 <h2 id="dockerfile"><a class="header" href="#dockerfile"><code>dockerfile</code></a></h2>
 <pre><code class="language-toml">dockerfile = "docker/Dockerfile"
 </code></pre>

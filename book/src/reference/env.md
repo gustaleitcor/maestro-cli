@@ -28,26 +28,6 @@
 | `MACHINE_SECRET` | empty | Encrypts the stored SSH keys. At least 32 characters. While it is empty, machines are turned off. |
 | `MACHINE_PROXY_COMMANDS` | `false` | Allows machines reached through a proxy command, which runs on the orq server |
 
-### Variables that give a setting its first value
-
-These were limits of their own before Admin › Settings had them. Each one
-that is set gives its setting a first value the first time orq starts with
-it. From then on the setting is what an administrator saves on the page,
-and the variable no longer counts. A setting whose variable was never set
-starts at its default. [Choosing the policies](../admin/policies.md) lists
-the settings.
-
-| Variable | Setting | As |
-| --- | --- | --- |
-| `RUN_MAX_HOURS` | `run_max_hours` | hours |
-| `RUN_PIDS` | `run_pids` | processes |
-| `RUN_OUTPUT_MAX_MB` | `run_output_max_mb` | MB |
-| `BUILD_TIMEOUT` | `build_timeout_minutes` | a duration, such as `45m` |
-| `BUILDS_AT_ONCE` | `builds_at_once` | builds |
-| `SESSION_TTL` | `session_ttl_hours` | a duration, such as `12h` |
-| `KEY_TTL` | `key_ttl_days` | a duration, such as `2160h` |
-| `DB_BACKUPS_KEPT` | `db_backups_kept` | copies |
-
 [Deploying Maestro](../admin/deploy.md) and
 [The identity provider](../admin/identity.md) say which of these a new
 deployment has to set.
@@ -79,5 +59,5 @@ shows how a program uses them.
 | `MAESTRO_LINE` | The line's number in the run, starting at 1 |
 | `MAESTRO_CPUS` | The line's `cpus` |
 | `MAESTRO_MEMORY` | The line's `memory`, in MB |
-| `MAESTRO_TIME` | The seconds the line may run, from its `timeout` or the server's limit. `0` means no limit. |
+| `MAESTRO_TIMEOUT` | The seconds the line may run, from its `timeout` or the server's limit. `0` means no limit. |
 | `MAESTRO_OUTPUTS` | The line's `outputs`, one path on each text line |

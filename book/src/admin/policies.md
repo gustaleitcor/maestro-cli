@@ -139,12 +139,6 @@ build keeps what it read, so a change applies to builds made after it.
 | --- | --- | --- | --- |
 | `db_backups_kept` | 7 | 0 to 3650 | How many daily copies of the database are kept, when `DB_BACKUP_DIR` is set. 0 keeps every one. |
 
-The settings under Lines, Builds, Signing in and The server were variables
-of orq's environment before. Each variable that is set gives its setting a
-first value, and from then on the page decides. [Environment
-variables](../reference/env.md#variables-that-give-a-setting-its-first-value)
-lists them.
-
 ## Checking what is in force
 
 `maestro settings` prints the saved settings for any user, and
@@ -153,11 +147,6 @@ lists them.
 Each line records the settings it was assigned under and the group its user
 was in. An export that spans a change of settings therefore still says which
 settings served which line.
-
-Settings saved before orq had three queues had a `select` policy, which
-chose among a group's users. orq reads it as the `dispatcher` policy, so a
-`pq` there stays `pq`. Their `allocate` and `staged_capacity` no longer set
-anything.
 
 If orq can't read the saved settings after an upgrade, it falls back to
 FIFO in every queue so that lines keep starting, and its log says why. Save

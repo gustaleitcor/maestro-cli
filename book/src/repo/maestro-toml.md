@@ -59,9 +59,6 @@ lines = [
 A run has at most 5000 lines. When a list gets long or follows a pattern, a
 [generator](generator.md) can compute it.
 
-`lines` was called `parameters` before. Maestro still reads a
-`maestro.toml` that says `parameters`, and refuses one that has both.
-
 ## `outputs`
 
 ```toml
@@ -124,14 +121,10 @@ line 1 asks for a timeout of 12000 minutes, longer than the 168 hours a line may
 When a line runs longer than its `timeout`, Maestro stops it, keeps its
 logs and outputs, and ends it as `error` with the note "stopped after 2h,
 the timeout this line asked for". The program finds its time in seconds in
-[`MAESTRO_TIME`](container.md#what-maestro-tells-the-program), so it can
+[`MAESTRO_TIMEOUT`](container.md#what-maestro-tells-the-program), so it can
 stop on its own a little before and write what it has. The template's
 `knapsack` branch does this for its solver, as
 [Fuller examples](examples.md#knapsack-a-solver-job) shows.
-
-`timeout` was called `time` before, and was written as a duration such as
-`"90m"`. Maestro still reads a `maestro.toml` that says `time`, and refuses
-one that has both.
 
 ## `retries`
 
@@ -232,11 +225,6 @@ The copy holds what the program had written when Maestro took it, so a file
 it was in the middle of writing can be cut short. A program that writes its
 results to a new file and then renames it over the old one leaves a whole
 file to copy.
-
-`outputs_mode = "continuous"` was asked for before with `outputs_every`, a
-duration of at least `"10m"` such as `"30m"`, which also set how often.
-Maestro still reads a `maestro.toml` with `outputs_every`, at the interval
-it gives, and refuses one that has both.
 
 ## `dockerfile`
 

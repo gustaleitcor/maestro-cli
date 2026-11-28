@@ -62,21 +62,6 @@ func writeSettings(out io.Writer, s *maestroapi.Settings) error {
 			{"among a group's heads", c.Dispatcher},
 			{"on a machine", c.Machine},
 		}
-		if c.Dispatcher == "" && c.Select != "" {
-			// A server from before the three queues has four policies and
-			// a limit on staged lines, and is shown as it answers.
-			staged := fmt.Sprint(c.StagedCapacity)
-			if c.StagedCapacity == 0 {
-				staged = "twice the machines"
-			}
-			policies = [][2]string{
-				{"within a user", c.User},
-				{"among users", c.Select},
-				{"staged lines, in turn between groups", c.Allocate},
-				{"on a machine", c.Machine},
-				{"staged at most", staged + ", per group"},
-			}
-		}
 		for _, row := range append(policies, [][2]string{
 			{"waiting on a machine", fmt.Sprint(c.Depth)},
 			{"score weights", fmt.Sprintf("cpu %g · memory %g · waiting %g · share %g", c.CPUWeight, c.MemoryWeight, c.AgingWeight, c.ShareWeight)},

@@ -59,14 +59,6 @@ func TestWriteSettings(t *testing.T) {
 	if strings.Contains(out.String(), "staged") {
 		t.Errorf("settings without staging speak of it:\n%s", out.String())
 	}
-	// A server from before the three queues is shown as it answers.
-	out.Reset()
-	writeSettings(&out, &maestroapi.Settings{ImagesPerUser: 5, Scheduler: &maestroapi.Scheduler{Select: "pq", Allocate: "fifo"}})
-	for _, want := range []string{"among users", "pq", "staged lines, in turn between groups", "twice the machines, per group"} {
-		if !strings.Contains(out.String(), want) {
-			t.Errorf("an older server's settings lack %q:\n%s", want, out.String())
-		}
-	}
 	// A server from before the scheduler has none to show.
 	out.Reset()
 	writeSettings(&out, &maestroapi.Settings{ImagesPerUser: 5})

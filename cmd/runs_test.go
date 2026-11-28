@@ -381,11 +381,6 @@ func TestLineCountsSayEveryLevelALineWaitsAt(t *testing.T) {
 	if want := "4 queued, 3 assigned, 1 running"; got != want {
 		t.Errorf("lineCounts = %q, want %q", got, want)
 	}
-	// A server from before the three queues is shown as it answers.
-	got = lineCounts(map[string]int{"queued": 4, "staged": 2, "assigned": 3, "running": 1})
-	if want := "4 queued, 2 staged, 3 assigned, 1 running"; got != want {
-		t.Errorf("lineCounts = %q, want %q", got, want)
-	}
 }
 
 // A run whose outputs are shared downloads one tree of them, each file

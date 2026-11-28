@@ -89,20 +89,6 @@ func TestFollowWaitsThenFollows(t *testing.T) {
 	}
 }
 
-// A server from before follow answers what there is and ends while the line
-// still runs: that is said, not taken for the end of the line.
-func TestFollowOnAServerThatCannot(t *testing.T) {
-	fakeLineOrq(t, false, "running")
-	run, _ := maestroapi.GetRun(context.Background(), "k", 31)
-	var stdout, stderr bytes.Buffer
-	if err := followLine(context.Background(), 31, run.Detail[0], &stdout, &stderr); err != nil {
-		t.Fatal(err)
-	}
-	if stdout.String() != "so far stdout\n" || !strings.Contains(ansi.Strip(stderr.String()), "This Maestro server can't follow logs") {
-		t.Errorf("stdout %q, stderr %q", stdout.String(), stderr.String())
-	}
-}
-
 // A line over already prints what was kept, without following.
 func TestFollowALineThatIsOver(t *testing.T) {
 	asked := fakeLineOrq(t, true, "failed")

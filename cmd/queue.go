@@ -58,13 +58,7 @@ func init() {
 }
 
 func writeQueue(out io.Writer, q *maestroapi.Queue) error {
-	// A server from before the three queues counts staged lines, between
-	// queued and assigned, and has no heads. It is shown as it answers.
-	_, staged := q.Totals["staged"]
 	columns := []string{"queued", "heads", "assigned", "starting", "running"}
-	if staged {
-		columns = []string{"queued", "staged", "assigned", "starting", "running"}
-	}
 	w := tabwriter.NewWriter(out, 0, 0, 2, ' ', tabwriter.AlignRight)
 	groupName := map[int64]string{}
 	for _, g := range q.Groups {
@@ -96,17 +90,9 @@ func writeQueue(out io.Writer, q *maestroapi.Queue) error {
 	if len(q.Groups) > 0 {
 		fmt.Fprintln(out)
 		w = tabwriter.NewWriter(out, 0, 0, 2, ' ', tabwriter.AlignRight)
-		if staged {
-			fmt.Fprintln(w, "GROUP\tSTAGED\t")
-		} else {
-			fmt.Fprintln(w, "GROUP\tQUEUED\tHEADS\tASSIGNED\t")
-		}
+		fmt.Fprintln(w, "GROUP\tQUEUED\tHEADS\tASSIGNED\t")
 		for _, g := range q.Groups {
-			if staged {
-				fmt.Fprintf(w, "%s\t%d/%d\t\n", g.Name, g.Staged, g.Capacity)
-			} else {
-				fmt.Fprintf(w, "%s\t%d\t%d\t%d\t\n", g.Name, g.Queued, g.Heads, g.Assigned)
-			}
+			fmt.Fprintf(w, "%s\t%d\t%d\t%d\t\n", g.Name, g.Queued, g.Heads, g.Assigned)
 		}
 		if err := w.Flush(); err != nil {
 			return err
@@ -119,17 +105,12 @@ func writeQueue(out io.Writer, q *maestroapi.Queue) error {
 	return err
 }
 
-// schedulerSummary says in a few sentences how lines are chosen: with the
-// three queues' policies, or with the four of a server from before them.
+// schedulerSummary says in a few sentences how lines are chosen, by the
+// three queues' policies.
 func schedulerSummary(s maestroapi.Scheduler) string {
 	order := fmt.Sprintf("Each user's head is chosen by %s. In a group's turn, %s picks one of its heads and gives it to a machine drawn among those with room. Lines start by %s on each machine.",
 		s.User, s.Dispatcher, s.Machine)
 	policies := []string{s.User, s.Dispatcher, s.Machine}
-	if s.Dispatcher == "" && s.Select != "" {
-		order = fmt.Sprintf("Lines are chosen by %s among each group's users (%s within each), given in turn between groups by %s to a machine with room, drawn, and start by %s on each machine.",
-			s.Select, s.User, s.Allocate, s.Machine)
-		policies = []string{s.User, s.Select, s.Allocate, s.Machine}
-	}
 	if slices.Contains(policies, "pq") {
 		order += fmt.Sprintf(" The score weighs share (%s) by %g and waiting by %g.", s.Share, s.ShareWeight, s.AgingWeight)
 	}
