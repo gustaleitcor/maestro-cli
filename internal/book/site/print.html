@@ -631,6 +631,19 @@ and upper or lower case doesn't matter. A name that doesn't exist refuses
 the run.</p>
 <p>Leave <code>machines</code> out unless the program needs particular hardware. With no
 <code>machines</code>, a line starts on whichever machine has room first.</p>
+<h2 id="network"><a class="header" href="#network"><code>network</code></a></h2>
+<pre><code class="language-toml">network = true
+</code></pre>
+<p>By default a container has no network at all, not even the machine's own
+loopback. It reads what the image holds and writes its outputs, and it
+can't reach the machine's services, the other machines, or the internet.
+Set <code>network = true</code> for a program that downloads its data or packages
+while it runs, or that talks to a service. Its containers then reach what
+the machine's user reaches.</p>
+<p>What the image needs is better put in it when it is built, since the build
+always has the network. A run that downloads as it goes depends on what the
+server gives that day, and its record can't say what that was.</p>
+<p>Runs queued before Maestro had this key keep the network they had.</p>
 <h2 id="outputs_layout"><a class="header" href="#outputs_layout"><code>outputs_layout</code></a></h2>
 <pre><code class="language-toml">outputs_layout = "shared"   # default: "per-line"
 </code></pre>
@@ -3642,6 +3655,7 @@ introduces the keys one at a time, and this page is the lookup table.</p>
 <tr><td><a href="reference/../repo/maestro-toml.html#retries"><code>retries</code></a></td><td>Whole number</td><td>0</td><td>How many times a line that loses its machine goes back to the queue</td></tr>
 <tr><td><a href="reference/../repo/maestro-toml.html#time"><code>time</code></a></td><td>Duration, such as <code>"90m"</code> or <code>"2h"</code></td><td>The server's limit, a week unless your administrator set another</td><td>The longest each line may run before Maestro stops it</td></tr>
 <tr><td><a href="reference/../repo/maestro-toml.html#machines"><code>machines</code></a></td><td>List of strings</td><td>Any machine</td><td>The only machines the lines can run on</td></tr>
+<tr><td><a href="reference/../repo/maestro-toml.html#network"><code>network</code></a></td><td><code>true</code> or <code>false</code></td><td><code>false</code>, so no network</td><td>Whether the containers can reach the network</td></tr>
 <tr><td><a href="reference/../repo/maestro-toml.html#dockerfile"><code>dockerfile</code></a></td><td>String</td><td><code>Containerfile</code> at the root, or else <code>Dockerfile</code></td><td>The file the image is built from</td></tr>
 </tbody></table>
 </div>
@@ -3696,11 +3710,12 @@ env            = { MODE = "fast" }
 time           = "2h"
 retries        = 2
 machines       = ["Q1", "Q2"]
+network        = true
 dockerfile     = "docker/Dockerfile"
 </code></pre>
 <h2 id="errors"><a class="header" href="#errors">Errors</a></h2>
 <p>An unknown key fails the build and lists the keys Maestro knows:</p>
-<pre><code class="language-text">maestro.toml: unknown key "paramters" (known: machines, parameters, generator, dockerfile, outputs, outputs_layout, outputs_every, cpus, memory, env, time, retries)
+<pre><code class="language-text">maestro.toml: unknown key "paramters" (known: machines, parameters, generator, dockerfile, outputs, outputs_layout, outputs_every, network, cpus, memory, env, time, retries)
 </code></pre>
 <p>The other messages name the key and the value at fault, as these do:</p>
 <pre><code class="language-text">maestro.toml: cpus is 0; give between 1 and 1024 cores

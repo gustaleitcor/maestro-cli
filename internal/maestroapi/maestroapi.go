@@ -157,6 +157,9 @@ type Run struct {
 	// server deletes it; zero when it doesn't.
 	Kept      bool      `json:"kept,omitempty"`
 	ExpiresAt time.Time `json:"expires_at,omitzero"`
+	// Network is whether its containers may reach the network; nil from a
+	// server from before, whose containers always could.
+	Network *bool `json:"network,omitempty"`
 	// DeletedAt is when its files were deleted, leaving it as a record;
 	// zero while it isn't.
 	DeletedAt time.Time `json:"deleted_at,omitzero"`

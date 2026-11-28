@@ -170,6 +170,25 @@ the run.
 Leave `machines` out unless the program needs particular hardware. With no
 `machines`, a line starts on whichever machine has room first.
 
+## `network`
+
+```toml
+network = true
+```
+
+By default a container has no network at all, not even the machine's own
+loopback. It reads what the image holds and writes its outputs, and it
+can't reach the machine's services, the other machines, or the internet.
+Set `network = true` for a program that downloads its data or packages
+while it runs, or that talks to a service. Its containers then reach what
+the machine's user reaches.
+
+What the image needs is better put in it when it is built, since the build
+always has the network. A run that downloads as it goes depends on what the
+server gives that day, and its record can't say what that was.
+
+Runs queued before Maestro had this key keep the network they had.
+
 ## `outputs_layout`
 
 ```toml

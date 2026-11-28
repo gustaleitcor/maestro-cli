@@ -560,6 +560,9 @@ func writeRunShow(out io.Writer, run *maestroapi.Run, onlyFailed bool) error {
 			}
 		}
 	}
+	if run.Network != nil && *run.Network {
+		fmt.Fprintln(out, dimStyle.Render("Its lines may reach the network (network = true)."))
+	}
 	if versions := orqVersions(run); versions != "" {
 		fmt.Fprintln(out, dimStyle.Render(versions))
 	}

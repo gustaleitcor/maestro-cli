@@ -19,6 +19,7 @@ introduces the keys one at a time, and this page is the lookup table.
 | [`retries`](../repo/maestro-toml.md#retries) | Whole number | 0 | How many times a line that loses its machine goes back to the queue |
 | [`time`](../repo/maestro-toml.md#time) | Duration, such as `"90m"` or `"2h"` | The server's limit, a week unless your administrator set another | The longest each line may run before Maestro stops it |
 | [`machines`](../repo/maestro-toml.md#machines) | List of strings | Any machine | The only machines the lines can run on |
+| [`network`](../repo/maestro-toml.md#network) | `true` or `false` | `false`, so no network | Whether the containers can reach the network |
 | [`dockerfile`](../repo/maestro-toml.md#dockerfile) | String | `Containerfile` at the root, or else `Dockerfile` | The file the image is built from |
 
 ## Limits
@@ -81,6 +82,7 @@ env            = { MODE = "fast" }
 time           = "2h"
 retries        = 2
 machines       = ["Q1", "Q2"]
+network        = true
 dockerfile     = "docker/Dockerfile"
 ```
 
@@ -89,7 +91,7 @@ dockerfile     = "docker/Dockerfile"
 An unknown key fails the build and lists the keys Maestro knows:
 
 ```text
-maestro.toml: unknown key "paramters" (known: machines, parameters, generator, dockerfile, outputs, outputs_layout, outputs_every, cpus, memory, env, time, retries)
+maestro.toml: unknown key "paramters" (known: machines, parameters, generator, dockerfile, outputs, outputs_layout, outputs_every, network, cpus, memory, env, time, retries)
 ```
 
 The other messages name the key and the value at fault, as these do:

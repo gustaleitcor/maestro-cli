@@ -296,6 +296,14 @@ func TestWriteRunShow(t *testing.T) {
 		t.Errorf("sent files:\n%s", got)
 	}
 
+	// A run whose lines may reach the network says so.
+	yes := true
+	out.Reset()
+	writeRunShow(&out, &maestroapi.Run{ID: 36, Status: "queued", Network: &yes}, false)
+	if !strings.Contains(out.String(), "Its lines may reach the network") {
+		t.Errorf("network:\n%s", out.String())
+	}
+
 	// The versions of the server that built it and started its lines.
 	out.Reset()
 	writeRunShow(&out, &maestroapi.Run{ID: 34, Status: "running", OrqVersion: "v1", Detail: []maestroapi.RunLine{
