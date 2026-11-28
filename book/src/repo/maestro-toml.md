@@ -212,23 +212,31 @@ lines write the same path, the one Maestro collects last overwrites the
 other, so give each line paths of its own. Logs stay separate for each line
 in both layouts.
 
-## `outputs_every`
+## `outputs_mode`
 
 ```toml
-outputs_every = "30m"   # default: only when the line ends
+outputs_mode = "continuous"   # default: "once", when the line ends
 ```
 
-This is how often Maestro copies a line's logs and outputs out of its
-container while it runs. Each copy takes the place of the one before, in the
+This says when Maestro copies a line's logs and outputs out of its
+container. With `"once"`, the default, it copies them when the line ends.
+With `"continuous"`, it also copies them while the line runs, as often as
+your administrator set (`outputs copy seconds` in `maestro settings`, 30
+minutes by default). Each copy takes the place of the one before, in the
 same directory and within the same limit. If the line then loses its
 machine, it keeps the last copy, and its note says when that copy was taken.
-It must be at least `"10m"`. It suits a line that runs for days and writes
-results as it goes. A line that ends within hours doesn't need it.
+It suits a line that runs for days and writes results as it goes. A line
+that ends within hours doesn't need it.
 
 The copy holds what the program had written when Maestro took it, so a file
 it was in the middle of writing can be cut short. A program that writes its
 results to a new file and then renames it over the old one leaves a whole
 file to copy.
+
+`outputs_mode = "continuous"` was asked for before with `outputs_every`, a
+duration of at least `"10m"` such as `"30m"`, which also set how often.
+Maestro still reads a `maestro.toml` with `outputs_every`, at the interval
+it gives, and refuses one that has both.
 
 ## `dockerfile`
 
@@ -258,7 +266,7 @@ log say why. A misspelt key is an error too, so that a typo isn't silently
 ignored:
 
 ```text
-maestro.toml: unknown key "paramters" (known: lines, machines, generator, dockerfile, outputs, outputs_layout, outputs_every, network, cpus, memory, env, time, retries)
+maestro.toml: unknown key "paramters" (known: lines, machines, generator, dockerfile, outputs, outputs_layout, outputs_mode, network, cpus, memory, env, time, retries)
 ```
 
 [maestro.toml keys](../reference/maestro-toml.md) lists every key with its

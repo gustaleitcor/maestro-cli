@@ -660,19 +660,26 @@ one results directory, such as <code>results/&lt;instance&gt;/&lt;seed&gt;.json<
 lines write the same path, the one Maestro collects last overwrites the
 other, so give each line paths of its own. Logs stay separate for each line
 in both layouts.</p>
-<h2 id="outputs_every"><a class="header" href="#outputs_every"><code>outputs_every</code></a></h2>
-<pre><code class="language-toml">outputs_every = "30m"   # default: only when the line ends
+<h2 id="outputs_mode"><a class="header" href="#outputs_mode"><code>outputs_mode</code></a></h2>
+<pre><code class="language-toml">outputs_mode = "continuous"   # default: "once", when the line ends
 </code></pre>
-<p>This is how often Maestro copies a line's logs and outputs out of its
-container while it runs. Each copy takes the place of the one before, in the
+<p>This says when Maestro copies a line's logs and outputs out of its
+container. With <code>"once"</code>, the default, it copies them when the line ends.
+With <code>"continuous"</code>, it also copies them while the line runs, as often as
+your administrator set (<code>outputs copy seconds</code> in <code>maestro settings</code>, 30
+minutes by default). Each copy takes the place of the one before, in the
 same directory and within the same limit. If the line then loses its
 machine, it keeps the last copy, and its note says when that copy was taken.
-It must be at least <code>"10m"</code>. It suits a line that runs for days and writes
-results as it goes. A line that ends within hours doesn't need it.</p>
+It suits a line that runs for days and writes results as it goes. A line
+that ends within hours doesn't need it.</p>
 <p>The copy holds what the program had written when Maestro took it, so a file
 it was in the middle of writing can be cut short. A program that writes its
 results to a new file and then renames it over the old one leaves a whole
 file to copy.</p>
+<p><code>outputs_mode = "continuous"</code> was asked for before with <code>outputs_every</code>, a
+duration of at least <code>"10m"</code> such as <code>"30m"</code>, which also set how often.
+Maestro still reads a <code>maestro.toml</code> with <code>outputs_every</code>, at the interval
+it gives, and refuses one that has both.</p>
 <h2 id="dockerfile"><a class="header" href="#dockerfile"><code>dockerfile</code></a></h2>
 <pre><code class="language-toml">dockerfile = "docker/Dockerfile"
 </code></pre>
@@ -690,7 +697,7 @@ its own <code>cpus</code>, <code>memory</code>, <code>env</code>, <code>outputs<
 <p>An invalid <code>maestro.toml</code> fails the build, and the last lines of the build
 log say why. A misspelt key is an error too, so that a typo isn't silently
 ignored:</p>
-<pre><code class="language-text">maestro.toml: unknown key "paramters" (known: lines, machines, generator, dockerfile, outputs, outputs_layout, outputs_every, network, cpus, memory, env, time, retries)
+<pre><code class="language-text">maestro.toml: unknown key "paramters" (known: lines, machines, generator, dockerfile, outputs, outputs_layout, outputs_mode, network, cpus, memory, env, time, retries)
 </code></pre>
 <p><a href="repo/../reference/maestro-toml.html">maestro.toml keys</a> lists every key with its
 default and its limits on one page.</p>
@@ -1418,14 +1425,16 @@ returns.</p>
 <a href="use/../repo/maestro-toml.html#outputs"><code>outputs</code></a> names, then removes the
 container. Everything else the program wrote inside it is gone.</p>
 <h2 id="while-a-line-runs"><a class="header" href="#while-a-line-runs">While a line runs</a></h2>
-<p>With <a href="use/../repo/maestro-toml.html#outputs_every"><code>outputs_every</code></a>, Maestro also
-copies the logs and outputs of a running line that often, into the same
+<p>With <a href="use/../repo/maestro-toml.html#outputs_mode"><code>outputs_mode = "continuous"</code></a>,
+Maestro also copies the logs and outputs of a running line, every 30
+minutes unless your administrator set another interval, into the same
 place. Each copy takes the place of the one before, and the copy taken when
 the line ends takes the place of the last. A line that loses its machine
 keeps the last copy, and its note says when it was taken:</p>
 <pre><code class="language-text">q7 restarted while this line ran there, and its container was lost; its logs and outputs are those copied at 2026-11-17 14:30 UTC
 </code></pre>
-<p>Without <code>outputs_every</code>, a line that loses its machine keeps nothing.</p>
+<p>With <code>outputs_mode = "once"</code>, the default, a line that loses its machine
+keeps nothing.</p>
 <h2 id="the-layout-of-a-download"><a class="header" href="#the-layout-of-a-download">The layout of a download</a></h2>
 <p><code>maestro runs get &lt;run&gt;</code> downloads a run into a directory named after it,
 with one directory for each line:</p>
@@ -2478,6 +2487,7 @@ build keeps what it read, so a change applies to builds made after it.</p>
 <tr><td><code>line_memory_mb</code></td><td>512</td><td>6 to 16777216</td><td>The memory a line gets when its <code>maestro.toml</code> doesn't say</td></tr>
 <tr><td><code>run_max_hours</code></td><td>168</td><td>0 to 87600</td><td>The longest a line may run, and the most its <code>timeout</code> may ask for. orq stops a line that runs longer, keeps its logs and outputs, and ends it as <code>error</code>. 0 means no limit.</td></tr>
 <tr><td><code>run_pids</code></td><td>512</td><td>0 to 4194304</td><td>The most processes a line's container may have at once. 0 means no limit.</td></tr>
+<tr><td><code>outputs_copy_seconds</code></td><td>1800</td><td>10 to 86400</td><td>How often a running line's logs and outputs are copied out, for a run whose <code>maestro.toml</code> says <code>outputs_mode = "continuous"</code>. Each copy reads all of them from the machine, and none comes sooner than the runner's next tick.</td></tr>
 <tr><td><code>run_output_max_mb</code></td><td>1024</td><td>1 to 4194304</td><td>The most a line keeps of its logs and outputs together. orq drops the rest and leaves a note on the line.</td></tr>
 </tbody></table>
 </div>
@@ -3716,7 +3726,7 @@ introduces the keys one at a time, and this page is the lookup table.</p>
 <tr><td><a href="reference/../repo/maestro-toml.html#generator"><code>generator</code></a></td><td>String</td><td>None</td><td>A Python script in the repository whose <code>genvrs</code> function yields more lines</td></tr>
 <tr><td><a href="reference/../repo/maestro-toml.html#outputs"><code>outputs</code></a></td><td>List of strings</td><td>None, so only the logs are kept</td><td>The files and directories to keep from each container</td></tr>
 <tr><td><a href="reference/../repo/maestro-toml.html#outputs_layout"><code>outputs_layout</code></a></td><td><code>"per-line"</code> or <code>"shared"</code></td><td><code>"per-line"</code></td><td>Whether each line's outputs go in a directory of their own or all into one tree for the run</td></tr>
-<tr><td><a href="reference/../repo/maestro-toml.html#outputs_every"><code>outputs_every</code></a></td><td>Duration, such as <code>"30m"</code></td><td>None, so outputs are copied only when a line ends</td><td>How often a running line's logs and outputs are copied out</td></tr>
+<tr><td><a href="reference/../repo/maestro-toml.html#outputs_mode"><code>outputs_mode</code></a></td><td><code>"once"</code> or <code>"continuous"</code></td><td><code>"once"</code>, so outputs are copied only when a line ends</td><td>How often a running line's logs and outputs are copied out</td></tr>
 <tr><td><a href="reference/../repo/maestro-toml.html#cpus-and-memory"><code>cpus</code></a></td><td>Whole number</td><td>1, or the server's <code>line cpus</code></td><td>The cores each container can use, and the cores a machine must have free to start it</td></tr>
 <tr><td><a href="reference/../repo/maestro-toml.html#cpus-and-memory"><code>memory</code></a></td><td>Whole number, in MB</td><td>512, or the server's <code>line memory mb</code></td><td>The memory each container can use, and the memory a machine must have free to start it</td></tr>
 <tr><td><a href="reference/../repo/maestro-toml.html#env"><code>env</code></a></td><td>Table of strings</td><td>None</td><td>Environment variables set in every container</td></tr>
@@ -3736,7 +3746,6 @@ introduces the keys one at a time, and this page is the lookup table.</p>
 <tr><td>An <code>env</code> name</td><td>Letters, digits and <code>_</code>. It can't start with a digit or with <code>MAESTRO_</code>.</td></tr>
 <tr><td><code>timeout</code></td><td>At least 1 minute, and at most the server's limit</td></tr>
 <tr><td><code>retries</code></td><td>0 to 5</td></tr>
-<tr><td><code>outputs_every</code></td><td>At least <code>"10m"</code></td></tr>
 <tr><td>A path in <code>outputs</code></td><td>A file or directory inside the container. It can't be <code>/</code> or the working directory itself, and it can't begin with <code>..</code>.</td></tr>
 <tr><td><code>generator</code> and <code>dockerfile</code></td><td>A file inside the repository</td></tr>
 <tr><td>The generator script</td><td>1 MiB</td></tr>
@@ -3774,7 +3783,7 @@ shows how.</p>
 generator      = "genvrs.py"
 outputs        = ["results/", "summary.json"]
 outputs_layout = "per-line"
-outputs_every  = "30m"
+outputs_mode   = "continuous"
 cpus           = 4
 memory         = 8192
 env            = { MODE = "fast" }
@@ -3786,7 +3795,7 @@ dockerfile     = "docker/Dockerfile"
 </code></pre>
 <h2 id="errors"><a class="header" href="#errors">Errors</a></h2>
 <p>An unknown key fails the build and lists the keys Maestro knows:</p>
-<pre><code class="language-text">maestro.toml: unknown key "paramters" (known: lines, machines, generator, dockerfile, outputs, outputs_layout, outputs_every, network, cpus, memory, env, timeout, retries)
+<pre><code class="language-text">maestro.toml: unknown key "paramters" (known: lines, machines, generator, dockerfile, outputs, outputs_layout, outputs_mode, network, cpus, memory, env, timeout, retries)
 </code></pre>
 <p>The other messages name the key and the value at fault, as these do:</p>
 <pre><code class="language-text">maestro.toml: cpus is 0; give between 1 and 1024 cores

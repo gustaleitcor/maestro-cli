@@ -273,6 +273,7 @@ build keeps what it read, so a change applies to builds made after it.</p>
 <tr><td><code>line_memory_mb</code></td><td>512</td><td>6 to 16777216</td><td>The memory a line gets when its <code>maestro.toml</code> doesn't say</td></tr>
 <tr><td><code>run_max_hours</code></td><td>168</td><td>0 to 87600</td><td>The longest a line may run, and the most its <code>timeout</code> may ask for. orq stops a line that runs longer, keeps its logs and outputs, and ends it as <code>error</code>. 0 means no limit.</td></tr>
 <tr><td><code>run_pids</code></td><td>512</td><td>0 to 4194304</td><td>The most processes a line's container may have at once. 0 means no limit.</td></tr>
+<tr><td><code>outputs_copy_seconds</code></td><td>1800</td><td>10 to 86400</td><td>How often a running line's logs and outputs are copied out, for a run whose <code>maestro.toml</code> says <code>outputs_mode = "continuous"</code>. Each copy reads all of them from the machine, and none comes sooner than the runner's next tick.</td></tr>
 <tr><td><code>run_output_max_mb</code></td><td>1024</td><td>1 to 4194304</td><td>The most a line keeps of its logs and outputs together. orq drops the rest and leaves a note on the line.</td></tr>
 </tbody></table>
 </div>
