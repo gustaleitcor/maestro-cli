@@ -19,8 +19,11 @@ var settingsCmd = &cobra.Command{
 	Short: "Show the server's settings: the limits on each user and how lines are scheduled",
 	Long: `Shows how many images each user may keep, how many cores each user's
 lines may hold and how long runs are kept, and how the scheduler chooses whose line goes next and where: the policy of each of the three queues,
-the score's weights and how a user's share of the machines is measured. An
-administrator changes them on the Maestro page.`,
+the score's weights and how a user's share of the machines is measured.
+Then the other limits: how often the runner looks at the machines and how
+long it waits on them, what a generator and a line may take, how long a
+build, a session and a key last. An administrator changes them on the
+Maestro page.`,
 	Args:              cobra.NoArgs,
 	ValidArgsFunction: cobra.NoFileCompletions,
 	RunE: func(cmd *cobra.Command, args []string) error {
@@ -93,6 +96,13 @@ func writeSettings(out io.Writer, s *maestroapi.Settings) error {
 		}...) {
 			fmt.Fprintf(w, "%s\t%s\n", row[0], row[1])
 		}
+	}
+	for _, l := range s.LimitList {
+		v, ok := s.Limits[l.Key]
+		if !ok {
+			v = l.Default
+		}
+		fmt.Fprintf(w, "%s\t%d %s\n", strings.ReplaceAll(l.Key, "_", " "), v, l.Unit)
 	}
 	return w.Flush()
 }

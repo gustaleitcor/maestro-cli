@@ -221,6 +221,23 @@ type Settings struct {
 	// is deleted; 0 means never.
 	RunRetentionDays int64      `json:"run_retention_days"`
 	Scheduler        *Scheduler `json:"scheduler"`
+	// Limits are the value of each of LimitList, by key; both are empty
+	// from a server from before.
+	Limits    map[string]int64 `json:"limits,omitempty"`
+	LimitList []Limit          `json:"limit_list,omitempty"`
+}
+
+// Limit is one of the numbers an administrator sets, as the server
+// describes it.
+type Limit struct {
+	Key     string `json:"key"`
+	Unit    string `json:"unit"`
+	Default int64  `json:"default"`
+	Min     int64  `json:"min"`
+	Max     int64  `json:"max"`
+	Env     string `json:"env,omitempty"`
+	Group   string `json:"group"`
+	What    string `json:"what"`
 }
 
 // Scheduler is how waiting lines are chosen and given machines: the three

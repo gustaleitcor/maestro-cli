@@ -33,6 +33,14 @@ func TestWriteSettings(t *testing.T) {
 	}
 	s.RunRetentionDays = 0
 	out.Reset()
+	s.LimitList = []maestroapi.Limit{{Key: "tick_seconds", Unit: "seconds", Default: 5}, {Key: "sweep_minutes", Unit: "minutes", Default: 10}}
+	s.Limits = map[string]int64{"tick_seconds": 2}
+	writeSettings(&out, s)
+	if !regexp.MustCompile(`tick seconds\s+2 seconds\n`).MatchString(out.String()) || !regexp.MustCompile(`sweep minutes\s+10 minutes\n`).MatchString(out.String()) {
+		t.Errorf("limits:\n%s", out.String())
+	}
+	s.LimitList, s.Limits = nil, nil
+	out.Reset()
 	s.UserMaxCPUs = 16
 	writeSettings(&out, s)
 	if !regexp.MustCompile(`cores per user\s+16\n`).MatchString(out.String()) {

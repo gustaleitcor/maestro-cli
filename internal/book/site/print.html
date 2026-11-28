@@ -2433,11 +2433,26 @@ until enough of theirs end. A line that asks for more cores than the
 ceiling never starts, and while it is its user's head, their lines behind
 it wait too. <code>maestro queue</code> tells a user when their next line waits for
 the ceiling.</p>
-<p>"Days a run is kept" has orq delete each run, with its files, that many
-days after its last line ended. A run with a line still waiting or running
+<p>"Days a run is kept" has orq delete the logs and files of each run that
+many days after its last line ended, keeping its record. A run with a line still waiting or running
 doesn't expire, and neither does one its owner kept with
 <code>maestro runs keep</code>. Lowering it deletes the runs it makes old within the
 hour. <a href="admin/retention.html#files-in-maestrodata">What orq keeps</a> says how.</p>
+<h3 id="the-runner"><a class="header" href="#the-runner">The runner</a></h3>
+<p>How often orq looks at the machines, and how long it waits on them. Each
+change applies from the runner's next tick.</p>
+<div class="table-wrapper"><table><thead><tr><th>Setting</th><th>Default</th><th>Bounds</th><th>What it is</th></tr></thead><tbody>
+<tr><td><code>tick_seconds</code></td><td>5</td><td>1 to 300</td><td>How often the scheduler decides and the runner checks the running containers</td></tr>
+<tr><td><code>sweep_minutes</code></td><td>10</td><td>1 to 1440</td><td>How often a machine with nothing to do is still checked for images it no longer needs</td></tr>
+<tr><td><code>machine_retry_seconds</code></td><td>30</td><td>5 to 3600</td><td>How often a machine that can't be reached is tried again</td></tr>
+<tr><td><code>step_timeout_seconds</code></td><td>120</td><td>10 to 3600</td><td>The longest one step on a machine may take: creating, starting or checking a container</td></tr>
+<tr><td><code>transfer_timeout_minutes</code></td><td>30</td><td>1 to 1440</td><td>The longest copying an image to a machine, or a line's outputs from it, may take</td></tr>
+<tr><td><code>stop_timeout_seconds</code></td><td>10</td><td>0 to 600</td><td>How long a stopped container gets to exit before it is killed</td></tr>
+<tr><td><code>expire_minutes</code></td><td>60</td><td>1 to 1440</td><td>How often runs are looked through for those that expired</td></tr>
+</tbody></table>
+</div>
+<p>A shorter tick starts lines sooner and has orq ask the machines more often.
+<code>maestro export --steps</code> shows how long each tick's decision takes.</p>
 <h2 id="checking-what-is-in-force"><a class="header" href="#checking-what-is-in-force">Checking what is in force</a></h2>
 <p><code>maestro settings</code> prints the saved settings for any user, and
 <code>maestro queue</code> ends with a one-line summary of them.</p>
@@ -3595,8 +3610,11 @@ status 1 if the run failed.</p>
 </code></pre>
 <p>Shows how many images each user may keep, how many cores each user's
 lines may hold and how long runs are kept, and how the scheduler chooses whose line goes next and where: the policy of each of the three queues,
-the score's weights and how a user's share of the machines is measured. An
-administrator changes them on the Maestro page.</p>
+the score's weights and how a user's share of the machines is measured.
+Then the other limits: how often the runner looks at the machines and how
+long it waits on them, what a generator and a line may take, how long a
+build, a session and a key last. An administrator changes them on the
+Maestro page.</p>
 <p>Flags:</p>
 <pre><code class="language-text">      --json   print the settings as JSON
 </code></pre>

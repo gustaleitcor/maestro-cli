@@ -70,11 +70,29 @@ ceiling never starts, and while it is its user's head, their lines behind
 it wait too. `maestro queue` tells a user when their next line waits for
 the ceiling.
 
-"Days a run is kept" has orq delete each run, with its files, that many
-days after its last line ended. A run with a line still waiting or running
+"Days a run is kept" has orq delete the logs and files of each run that
+many days after its last line ended, keeping its record. A run with a line still waiting or running
 doesn't expire, and neither does one its owner kept with
 `maestro runs keep`. Lowering it deletes the runs it makes old within the
 hour. [What orq keeps](retention.md#files-in-maestrodata) says how.
+
+### The runner
+
+How often orq looks at the machines, and how long it waits on them. Each
+change applies from the runner's next tick.
+
+| Setting | Default | Bounds | What it is |
+| --- | --- | --- | --- |
+| `tick_seconds` | 5 | 1 to 300 | How often the scheduler decides and the runner checks the running containers |
+| `sweep_minutes` | 10 | 1 to 1440 | How often a machine with nothing to do is still checked for images it no longer needs |
+| `machine_retry_seconds` | 30 | 5 to 3600 | How often a machine that can't be reached is tried again |
+| `step_timeout_seconds` | 120 | 10 to 3600 | The longest one step on a machine may take: creating, starting or checking a container |
+| `transfer_timeout_minutes` | 30 | 1 to 1440 | The longest copying an image to a machine, or a line's outputs from it, may take |
+| `stop_timeout_seconds` | 10 | 0 to 600 | How long a stopped container gets to exit before it is killed |
+| `expire_minutes` | 60 | 1 to 1440 | How often runs are looked through for those that expired |
+
+A shorter tick starts lines sooner and has orq ask the machines more often.
+`maestro export --steps` shows how long each tick's decision takes.
 
 ## Checking what is in force
 
