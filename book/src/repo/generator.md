@@ -112,7 +112,9 @@ else. That has consequences:
 - The script can read the repository's files and import its other modules.
   It can't write files.
 - It has no network and no environment variables.
-- It gets 256 MB of memory and 30 seconds.
+- It gets 256 MB of memory and 30 seconds, unless your administrator set
+  other limits. `maestro settings` shows them as `generator memory mb` and
+  `generator timeout seconds`.
 
 What the script prints goes to the build log, which makes `print` a good way
 to check what it computed.
@@ -121,11 +123,12 @@ to check what it computed.
 
 The build fails, and the log says why, when the script:
 
-- raises an exception, or runs past its 30 seconds
+- raises an exception, or runs past its time
 - doesn't define `genvrs`
 - yields nothing
 - yields something that isn't a string
-- brings the run to more than 5000 lines, counting those of `parameters`
+- brings the run to more than 5000 lines (or the server's `lines per run`),
+  counting those of `parameters`
 - sets a `Config` attribute to a value `maestro.toml` wouldn't accept, or
   sets one that isn't a setting
 

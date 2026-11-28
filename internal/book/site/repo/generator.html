@@ -264,18 +264,21 @@ that needs compiling, such as numpy.</li>
 <li>The script can read the repository's files and import its other modules.
 It can't write files.</li>
 <li>It has no network and no environment variables.</li>
-<li>It gets 256 MB of memory and 30 seconds.</li>
+<li>It gets 256 MB of memory and 30 seconds, unless your administrator set
+other limits. <code>maestro settings</code> shows them as <code>generator memory mb</code> and
+<code>generator timeout seconds</code>.</li>
 </ul>
 <p>What the script prints goes to the build log, which makes <code>print</code> a good way
 to check what it computed.</p>
 <h2 id="what-fails-the-build"><a class="header" href="#what-fails-the-build">What fails the build</a></h2>
 <p>The build fails, and the log says why, when the script:</p>
 <ul>
-<li>raises an exception, or runs past its 30 seconds</li>
+<li>raises an exception, or runs past its time</li>
 <li>doesn't define <code>genvrs</code></li>
 <li>yields nothing</li>
 <li>yields something that isn't a string</li>
-<li>brings the run to more than 5000 lines, counting those of <code>parameters</code></li>
+<li>brings the run to more than 5000 lines (or the server's <code>lines per run</code>),
+counting those of <code>parameters</code></li>
 <li>sets a <code>Config</code> attribute to a value <code>maestro.toml</code> wouldn't accept, or
 sets one that isn't a setting</li>
 </ul>

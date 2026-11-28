@@ -94,6 +94,23 @@ change applies from the runner's next tick.
 A shorter tick starts lines sooner and has orq ask the machines more often.
 `maestro export --steps` shows how long each tick's decision takes.
 
+### The generator
+
+What a generator may take, and what a run may ask for. Each change applies
+to the next build or run.
+
+| Setting | Default | Bounds | What it is |
+| --- | --- | --- | --- |
+| `generator_timeout_seconds` | 30 | 1 to 600 | The longest a generator may run |
+| `generator_memory_mb` | 256 | 16 to 4096 | The most memory a generator may use |
+| `lines_per_run` | 5000 | 1 to 100000 | The most lines a run may have, from `parameters` and the generator together |
+| `retries_per_line` | 5 | 0 to 100 | The most `retries` a line may ask for |
+| `max_file_kib` | 1024 | 1 to 16384 | The largest generator, or file sent with `-c`, `-g` or `-f`, that is read |
+
+Changing the generator's memory has orq compile its Python again, which
+takes a few seconds at the next script. A build whose generator is running
+then finishes first.
+
 ## Checking what is in force
 
 `maestro settings` prints the saved settings for any user, and

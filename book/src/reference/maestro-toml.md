@@ -39,6 +39,10 @@ introduces the keys one at a time, and this page is the lookup table.
 | The generator script | 1 MiB |
 | A file sent with `-c`, `-g` or `-f` | 1 MiB |
 
+The number of lines, `retries` and the two sizes are the defaults. An
+administrator can set others, and `maestro settings` shows them as
+`lines per run`, `retries per line` and `max file kib`.
+
 Maestro also refuses a run when one of its lines asks for more `cpus` or
 `memory` than any machine it may use has for lines, even with nothing else
 running there.
