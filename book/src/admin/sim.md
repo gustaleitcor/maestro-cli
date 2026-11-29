@@ -96,15 +96,17 @@ The objective has three parts.
 | Part | What it is |
 | --- | --- |
 | F | The mean time from a run's submission to the end of its last line |
-| Φ_J | Within each group, the gap between the largest and the smallest dominant share of the group's users who have unfinished lines. The largest gap among the groups is averaged over the time some line waits. |
+| Φ_J | Within each group, the gap between the largest dominant share of the group's users who have unfinished lines and the smallest of those who have lines waiting. The largest gap among the groups is averaged over the time some line waits. |
 | Φ_O | The fraction of the machines that is idle, averaged over the time some line waits |
 
 A user's dominant share here counts the lines that are running. The
 scheduler's share also counts the lines assigned to a machine, because
-they hold their place there. Φ_J measures what users actually run. A group
-with only one user who has unfinished lines has no gap, because the gaps
-between groups are what an administrator set up. When no line ever waited,
-both are 0.
+they hold their place there. Φ_J measures what users actually run. A user
+with no line waiting already has all they asked for, so holding less than
+another isn't unfair to them. A group with no line waiting has no gap, and
+neither has one whose only user with unfinished lines is the one waiting.
+The gaps between groups don't count, because they are what an administrator
+set up. When no line ever waited, both are 0.
 
 `-lambda-j` and `-lambda-o` say how much time one whole unit of Φ_J and of
 Φ_O is worth.
