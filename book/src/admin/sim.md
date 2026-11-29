@@ -74,11 +74,6 @@ Without `-config`, every queue is FIFO. The names are the settings of
 | Share | `share`, `half_life_hours`, `window_hours` |
 | The machine queue and the draw | `depth`, `seed` |
 
-`-user-max-cpus` is the ceiling on the cores each user holds, as "Cores
-per user" sets it on the Maestro page. It is 0, no ceiling, by default.
-`sim run`, `sim replay` and `sim grid` all take it, and `sim grid` takes one
-value.
-
 A simulated line starts the moment it is chosen. A real line first waits
 for its image to be copied and its container to be created, which the
 simulation leaves out.
@@ -198,7 +193,7 @@ combination of them:
 | `-seed` | seeds |
 
 A list you leave out keeps the value in the `-config` file. It also takes
-`-machines`, `-config`, `-tick` and `-user-max-cpus` as `sim run` does, and `-theta`,
+`-machines`, `-config` and `-tick` as `sim run` does, and `-theta`,
 `-lambda-j` and `-lambda-o` as `sim evaluate` does.
 
 ```sh
@@ -236,7 +231,7 @@ To see how closely the simulator follows your machines:
 
 3. Write the machines as they were that week, with what each kept back,
    for `-machines`. Save the scheduler's settings from that week as a JSON
-   file for `-config`, and give its cores per user to `-user-max-cpus`.
+   file for `-config`.
 4. Replay the week, and compare the replay with what happened:
 
    ```sh

@@ -18,9 +18,6 @@ func TestWriteSettings(t *testing.T) {
 	if !regexp.MustCompile(`images per user\s+10\n`).MatchString(out.String()) {
 		t.Errorf("no image limit:\n%s", out.String())
 	}
-	if !regexp.MustCompile(`cores per user\s+no ceiling\n`).MatchString(out.String()) {
-		t.Errorf("no ceiling on cores:\n%s", out.String())
-	}
 	if !regexp.MustCompile(`runs kept\s+until someone deletes them\n`).MatchString(out.String()) {
 		t.Errorf("runs aren't kept for ever:\n%s", out.String())
 	}
@@ -40,13 +37,6 @@ func TestWriteSettings(t *testing.T) {
 	}
 	s.LimitList, s.Limits = nil, nil
 	out.Reset()
-	s.UserMaxCPUs = 16
-	writeSettings(&out, s)
-	if !regexp.MustCompile(`cores per user\s+16\n`).MatchString(out.String()) {
-		t.Errorf("no ceiling of 16 cores:\n%s", out.String())
-	}
-	out.Reset()
-	s.UserMaxCPUs = 0
 	writeSettings(&out, s)
 	for _, want := range []string{"among a group's heads", "pq", "decay", "168 h"} {
 		if !strings.Contains(out.String(), want) {

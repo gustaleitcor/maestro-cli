@@ -137,7 +137,6 @@ later whether the line fits. The `seed` setting makes that draw, and
 
 ```text
 images per user            10
-cores per user             no ceiling
 a user's head              fifo
 among a group's heads      pq
 on a machine               best-fit

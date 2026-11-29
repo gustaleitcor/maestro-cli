@@ -219,9 +219,6 @@ type RunFile struct {
 // a server from before it had one.
 type Settings struct {
 	ImagesPerUser int `json:"images_per_user"`
-	// UserMaxCPUs is the most cores a user's lines assigned, starting and
-	// running may take together; 0 means no ceiling.
-	UserMaxCPUs int64 `json:"user_max_cpus"`
 	// RunRetentionDays is how many days after its last line ended a run
 	// is deleted; 0 means never.
 	RunRetentionDays int64      `json:"run_retention_days"`

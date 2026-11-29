@@ -46,11 +46,6 @@ func init() {
 func writeSettings(out io.Writer, s *maestroapi.Settings) error {
 	w := tabwriter.NewWriter(out, 0, 0, 2, ' ', 0)
 	fmt.Fprintf(w, "images per user\t%d\n", s.ImagesPerUser)
-	cores := "no ceiling"
-	if s.UserMaxCPUs > 0 {
-		cores = fmt.Sprint(s.UserMaxCPUs)
-	}
-	fmt.Fprintf(w, "cores per user\t%s\n", cores)
 	kept := "until someone deletes them"
 	if s.RunRetentionDays > 0 {
 		kept = fmt.Sprintf("%d days after their last line ends", s.RunRetentionDays)
