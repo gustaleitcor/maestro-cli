@@ -35,7 +35,7 @@ look at the machine's free cores and memory.
 | Policy | Serves first, among the lines that fit now |
 | --- | --- |
 | `fifo-skip` | The oldest |
-| `best-fit` | The one that leaves the least free |
+| `best-fit` | The one that leaves the least free: the smallest sum of the squares of the cores and memory left, each as a fraction of what the machine has for lines (Panigrahy et al., 2011) |
 | `tetris` | The one whose cores and memory are most like what the machine has free, so that less of either is stranded (Grandl et al., 2014) |
 
 On a machine, `fifo` and `lcfs` are strict. They start their first choice
