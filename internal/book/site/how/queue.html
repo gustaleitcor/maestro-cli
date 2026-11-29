@@ -212,8 +212,8 @@ order is the oldest run first, line by line. With <code>lcfs</code> or
 <p>The scheduler passes over a line whose machines are all full, and the line
 keeps its place in your queue. It waits without holding back your other
 lines. A line that few machines may run can wait longer, because your other
-lines go ahead of it. The same holds for a line that no machine could hold,
-even an empty one.</p>
+lines go ahead of it. A line that no machine could hold, even an empty one,
+waits without holding them back too.</p>
 <h3 id="the-dispatcher-queue-from-queued-to-assigned"><a class="header" href="#the-dispatcher-queue-from-queued-to-assigned">The dispatcher queue: from queued to assigned</a></h3>
 <pre class="mermaid">flowchart LR
     subgraph lab[&quot;group lab&quot;]
@@ -267,7 +267,7 @@ once.</p>
 Each user's head is chosen by fifo. In a group's turn, fifo picks one of its heads and gives it to a machine drawn among those with room. Lines start by fifo on each machine.
 </code></pre>
 <p>The first row is yours and the <code>everyone</code> row is the total. <code>HEADS</code> is how
-many users compete for the next place that opens on a machine: yours is 1
+many users compete for the next place that opens on a machine. Yours is 1
 while you have a line queued. <code>SHARE</code> is how much of what
 all users hold is yours, as the scheduler measures it. The second table
 shows your group: its queued lines, how many of its users have one, and its
@@ -283,7 +283,7 @@ holds less of the machines than you goes first. Your other lines wait their
 turn behind your head.</p>
 <h3 id="the-machines-queues-are-full"><a class="header" href="#the-machines-queues-are-full">The machines' queues are full</a></h3>
 <p>Your next line goes when a place opens in the queue of a machine it may run
-on, and your group and you are chosen for it. A line with
+on and the scheduler chooses you for it. A line with
 <code>machines = [...]</code> waits for room on those machines only.</p>
 <h3 id="a-line-assigned-for-a-long-time"><a class="header" href="#a-line-assigned-for-a-long-time">A line assigned for a long time</a></h3>
 <p>The machine doesn't yet have the cores and memory the line asked for, or

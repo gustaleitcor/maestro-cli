@@ -42,8 +42,8 @@ order is the oldest run first, line by line. With `lcfs` or
 The scheduler passes over a line whose machines are all full, and the line
 keeps its place in your queue. It waits without holding back your other
 lines. A line that few machines may run can wait longer, because your other
-lines go ahead of it. The same holds for a line that no machine could hold,
-even an empty one.
+lines go ahead of it. A line that no machine could hold, even an empty one,
+waits without holding them back too.
 
 ### The dispatcher queue: from queued to assigned
 
@@ -112,7 +112,7 @@ Each user's head is chosen by fifo. In a group's turn, fifo picks one of its hea
 ```
 
 The first row is yours and the `everyone` row is the total. `HEADS` is how
-many users compete for the next place that opens on a machine: yours is 1
+many users compete for the next place that opens on a machine. Yours is 1
 while you have a line queued. `SHARE` is how much of what
 all users hold is yours, as the scheduler measures it. The second table
 shows your group: its queued lines, how many of its users have one, and its
@@ -134,7 +134,7 @@ turn behind your head.
 ### The machines' queues are full
 
 Your next line goes when a place opens in the queue of a machine it may run
-on, and your group and you are chosen for it. A line with
+on and the scheduler chooses you for it. A line with
 `machines = [...]` waits for room on those machines only.
 
 ### A line assigned for a long time
