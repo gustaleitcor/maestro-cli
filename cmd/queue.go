@@ -21,15 +21,17 @@ var queueCmd = &cobra.Command{
 	Long: `Shows how many lines wait and run, everyone's together and yours:
 
   queued    in their user's queue
-  heads     how many of those are their user's head, in the dispatcher queue
+  heads     how many users have lines queued, and compete for the next place
+            that opens on a machine
   assigned  given to a machine, waiting for room on it
   starting, running
 
 It also shows your share of the machines, as the scheduler weighs it when
 it chooses whose line goes next.
 
-A user's head is the first of their queued lines. Users are in groups, and
-the heads of a group's users make its dispatcher queue. Groups take turns
+A user's head is the first of their queued lines with a machine with room.
+Users are in groups, and the heads of a group's users make its dispatcher
+queue. Groups take turns
 at the machines, and in a group's turn one of its heads goes to a machine.
 You see your group. Administrators see every user and every group.
 

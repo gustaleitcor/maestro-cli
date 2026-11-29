@@ -31,8 +31,8 @@ LINE
 
 WAITING
   A line passes three queues before it runs:
-    user queue        queued, among your own lines. The first of them is
-                      your head.
+    user queue        queued, among your own lines. The first of them with
+                      a machine with room is your head.
     dispatcher queue  your head, with the heads of your group's other
                       users, until one is given a machine
     machine queue     assigned to a machine, waiting for room on it

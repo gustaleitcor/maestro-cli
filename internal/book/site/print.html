@@ -1574,7 +1574,7 @@ therefore be read on the page without a download.</p>
 <h2 id="queue-and-usage"><a class="header" href="#queue-and-usage">Queue and Usage</a></h2>
 <p>Queue shows what <code>maestro queue</code> prints, and reads it again every 5 seconds:
 how many lines wait in each queue, yours and everyone's, your group with
-the heads in its dispatcher queue, and your share of the machines.
+how many of its users have lines queued, and your share of the machines.
 <a href="use/../how/queue.html">The queue</a> explains the queues.</p>
 <p>Usage charts the core-hours and memory GB-hours your lines used each day.
 Its "Lines over a period" section downloads the file <code>maestro export</code>
@@ -1784,11 +1784,15 @@ one.</p>
 status: the scheduler works your head out again on every pass.</p>
 <h3 id="the-user-queue-your-head"><a class="header" href="#the-user-queue-your-head">The user queue: your head</a></h3>
 <p><code>maestro run</code> puts every line of the run in your user queue. The user
-policy puts your queued lines in an order, and the first of them is your
-head. By default it is the oldest run first, line by line. With <code>lcfs</code> or
+policy puts your queued lines in an order. Your head is the first of them
+that some machine it may run on has room for in its queue. By default the
+order is the oldest run first, line by line. With <code>lcfs</code> or
 <code>pq</code>, a line you queue later can take your head's place.</p>
-<p>A line that no machine could hold, even an empty one, is never your head.
-It waits without holding back your other lines.</p>
+<p>The scheduler passes over a line whose machines are all full, and the line
+keeps its place in your queue. It waits without holding back your other
+lines. A line that few machines may run can wait longer, because your other
+lines go ahead of it. The same holds for a line that no machine could hold,
+even an empty one.</p>
 <h3 id="the-dispatcher-queue-from-queued-to-assigned"><a class="header" href="#the-dispatcher-queue-from-queued-to-assigned">The dispatcher queue: from queued to assigned</a></h3>
 <pre class="mermaid">flowchart LR
     subgraph lab[&quot;group lab&quot;]
@@ -1807,16 +1811,16 @@ It waits without holding back your other lines.</p>
     dp -- &quot;in turn&quot; --&gt; q2
 </pre>
 <p>Each group has a dispatcher queue, made of the heads of its users and
-nothing else. It has no size of its own: it holds one line for each user
-who has lines waiting.</p>
+nothing else. It has no size of its own: it holds at most one line for each
+user who has lines waiting.</p>
 <p>Groups take turns at the machines, one line a turn. In its turn, a group's
 dispatcher policy picks one of its heads and gives it to a machine. The
 machine has to be one the line may run on, by its
 <a href="how/../repo/maestro-toml.html#machines"><code>machines</code></a>, and it has to have room in
 its queue. Only three lines wait on each machine by default. When several
 machines qualify, the scheduler draws one at random. A group with no head
-that can go anywhere passes its turn.</p>
-<p>Once your head is given a machine, your next line is your head. The
+passes its turn.</p>
+<p>Once your head is given a machine, the next line that can go is your head. The
 dispatcher policy can be as simple as the oldest head, or it can weigh how
 much of the machines each user already holds.</p>
 <p>While the line waits on the machine, the server copies the line's image
@@ -1842,11 +1846,11 @@ once.</p>
 Each user's head is chosen by fifo. In a group's turn, fifo picks one of its heads and gives it to a machine drawn among those with room. Lines start by fifo on each machine.
 </code></pre>
 <p>The first row is yours and the <code>everyone</code> row is the total. <code>HEADS</code> is how
-many of the <code>QUEUED</code> lines are heads, in the dispatcher queue: yours is 1
-while you have a line some machine could hold. <code>SHARE</code> is how much of what
+many users compete for the next place that opens on a machine: yours is 1
+while you have a line queued. <code>SHARE</code> is how much of what
 all users hold is yours, as the scheduler measures it. The second table
-shows your group: its queued lines, the heads among them, which make its
-dispatcher queue, and its assigned lines. The last line names the three
+shows your group: its queued lines, how many of its users have one, and its
+assigned lines. The last line names the three
 policies in force.</p>
 <p>The Maestro page shows the same under Queue and reads it again every 5
 seconds.</p>
@@ -1856,9 +1860,10 @@ seconds.</p>
 other users' heads before it. Under a policy that weighs shares, a user who
 holds less of the machines than you goes first. Your other lines wait their
 turn behind your head.</p>
-<h3 id="your-head-waits-in-the-dispatcher-queue"><a class="header" href="#your-head-waits-in-the-dispatcher-queue">Your head waits in the dispatcher queue</a></h3>
-<p>Either the machines' queues are full or it is another group's turn. A line
-with <code>machines = [...]</code> waits for room on those machines only.</p>
+<h3 id="the-machines-queues-are-full"><a class="header" href="#the-machines-queues-are-full">The machines' queues are full</a></h3>
+<p>Your next line goes when a place opens in the queue of a machine it may run
+on, and your group and you are chosen for it. A line with
+<code>machines = [...]</code> waits for room on those machines only.</p>
 <h3 id="a-line-assigned-for-a-long-time"><a class="header" href="#a-line-assigned-for-a-long-time">A line assigned for a long time</a></h3>
 <p>The machine doesn't yet have the cores and memory the line asked for, or
 the line's image is still being copied there. The copy happens only for the
@@ -2535,8 +2540,7 @@ line a turn.
 <a href="admin/../how/queue.html#the-dispatcher-queue-from-queued-to-assigned">The queue</a>
 describes a turn.</p>
 <p><code>maestro queue</code> shows each user their group: how many of its lines are
-queued, how many of those are heads in its dispatcher queue, and how many
-are assigned.</p>
+queued, how many of its users have one, and how many are assigned.</p>
 <p>Each line records the group its user was in when the line was assigned.
 <a href="admin/../use/usage.html#maestro-export"><code>maestro export</code></a> writes it, so moving a
 user later doesn't change what the export says about earlier lines.</p>
@@ -3340,14 +3344,16 @@ Maestro knows, for scripts.</p>
 </code></pre>
 <p>Shows how many lines wait and run, everyone's together and yours:</p>
 <pre><code class="language-text">queued    in their user's queue
-heads     how many of those are their user's head, in the dispatcher queue
+heads     how many users have lines queued, and compete for the next place
+          that opens on a machine
 assigned  given to a machine, waiting for room on it
 starting, running
 </code></pre>
 <p>It also shows your share of the machines, as the scheduler weighs it when
 it chooses whose line goes next.</p>
-<p>A user's head is the first of their queued lines. Users are in groups, and
-the heads of a group's users make its dispatcher queue. Groups take turns
+<p>A user's head is the first of their queued lines with a machine with room.
+Users are in groups, and the heads of a group's users make its dispatcher
+queue. Groups take turns
 at the machines, and in a group's turn one of its heads goes to a machine.
 You see your group. Administrators see every user and every group.</p>
 <p>It ends with how the scheduler is set up. <code>maestro settings</code> shows all of it.</p>
@@ -3952,7 +3958,7 @@ terminal.</p>
 <p>A line waits in three queues before it runs: its user's queue, its group's
 dispatcher queue as its user's head, and a machine's queue.</p>
 <div class="table-wrapper"><table><thead><tr><th>Status</th><th>The line is</th></tr></thead><tbody>
-<tr><td><code>queued</code></td><td>In its user's queue. The first of a user's queued lines is their head, which waits in the dispatcher queue for a machine.</td></tr>
+<tr><td><code>queued</code></td><td>In its user's queue. The first of a user's queued lines with a machine with room is their head.</td></tr>
 <tr><td><code>assigned</code></td><td>Given to a machine, and waiting for room on it while its image is copied there</td></tr>
 <tr><td><code>starting</code>, <code>running</code></td><td>In a container on the machine</td></tr>
 </tbody></table>
@@ -3978,7 +3984,7 @@ dispatcher queue as its user's head, and a machine's queue.</p>
 <h2 id="the-schedulers-words"><a class="header" href="#the-schedulers-words">The scheduler's words</a></h2>
 <div class="table-wrapper"><table><thead><tr><th>Word</th><th>Meaning</th></tr></thead><tbody>
 <tr><td>User queue</td><td>A user's queued lines, in the order the <code>user</code> policy gives them</td></tr>
-<tr><td>Head</td><td>The first line of a user's queue, the one their group's dispatcher queue holds for them</td></tr>
+<tr><td>Head</td><td>The first line of a user's queue with a machine with room for it, the one their group's dispatcher queue holds for them</td></tr>
 <tr><td>Dispatcher queue</td><td>The heads of a group's users. In the group's turn, the <code>dispatcher</code> policy gives one of them a machine.</td></tr>
 <tr><td>Machine queue</td><td>The lines assigned to a machine that wait for room on it, at most <code>depth</code> of them</td></tr>
 <tr><td>Policy</td><td>The rule that picks who leaves one of the three queues, such as <code>fifo</code> or <code>pq</code></td></tr>

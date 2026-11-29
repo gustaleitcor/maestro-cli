@@ -34,12 +34,16 @@ status: the scheduler works your head out again on every pass.
 ### The user queue: your head
 
 `maestro run` puts every line of the run in your user queue. The user
-policy puts your queued lines in an order, and the first of them is your
-head. By default it is the oldest run first, line by line. With `lcfs` or
+policy puts your queued lines in an order. Your head is the first of them
+that some machine it may run on has room for in its queue. By default the
+order is the oldest run first, line by line. With `lcfs` or
 `pq`, a line you queue later can take your head's place.
 
-A line that no machine could hold, even an empty one, is never your head.
-It waits without holding back your other lines.
+The scheduler passes over a line whose machines are all full, and the line
+keeps its place in your queue. It waits without holding back your other
+lines. A line that few machines may run can wait longer, because your other
+lines go ahead of it. The same holds for a line that no machine could hold,
+even an empty one.
 
 ### The dispatcher queue: from queued to assigned
 
@@ -62,8 +66,8 @@ flowchart LR
 ```
 
 Each group has a dispatcher queue, made of the heads of its users and
-nothing else. It has no size of its own: it holds one line for each user
-who has lines waiting.
+nothing else. It has no size of its own: it holds at most one line for each
+user who has lines waiting.
 
 Groups take turns at the machines, one line a turn. In its turn, a group's
 dispatcher policy picks one of its heads and gives it to a machine. The
@@ -71,9 +75,9 @@ machine has to be one the line may run on, by its
 [`machines`](../repo/maestro-toml.md#machines), and it has to have room in
 its queue. Only three lines wait on each machine by default. When several
 machines qualify, the scheduler draws one at random. A group with no head
-that can go anywhere passes its turn.
+passes its turn.
 
-Once your head is given a machine, your next line is your head. The
+Once your head is given a machine, the next line that can go is your head. The
 dispatcher policy can be as simple as the oldest head, or it can weigh how
 much of the machines each user already holds.
 
@@ -108,11 +112,11 @@ Each user's head is chosen by fifo. In a group's turn, fifo picks one of its hea
 ```
 
 The first row is yours and the `everyone` row is the total. `HEADS` is how
-many of the `QUEUED` lines are heads, in the dispatcher queue: yours is 1
-while you have a line some machine could hold. `SHARE` is how much of what
+many users compete for the next place that opens on a machine: yours is 1
+while you have a line queued. `SHARE` is how much of what
 all users hold is yours, as the scheduler measures it. The second table
-shows your group: its queued lines, the heads among them, which make its
-dispatcher queue, and its assigned lines. The last line names the three
+shows your group: its queued lines, how many of its users have one, and its
+assigned lines. The last line names the three
 policies in force.
 
 The Maestro page shows the same under Queue and reads it again every 5
@@ -127,10 +131,11 @@ other users' heads before it. Under a policy that weighs shares, a user who
 holds less of the machines than you goes first. Your other lines wait their
 turn behind your head.
 
-### Your head waits in the dispatcher queue
+### The machines' queues are full
 
-Either the machines' queues are full or it is another group's turn. A line
-with `machines = [...]` waits for room on those machines only.
+Your next line goes when a place opens in the queue of a machine it may run
+on, and your group and you are chosen for it. A line with
+`machines = [...]` waits for room on those machines only.
 
 ### A line assigned for a long time
 

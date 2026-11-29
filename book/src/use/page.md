@@ -102,7 +102,7 @@ therefore be read on the page without a download.
 
 Queue shows what `maestro queue` prints, and reads it again every 5 seconds:
 how many lines wait in each queue, yours and everyone's, your group with
-the heads in its dispatcher queue, and your share of the machines.
+how many of its users have lines queued, and your share of the machines.
 [The queue](../how/queue.md) explains the queues.
 
 Usage charts the core-hours and memory GB-hours your lines used each day.

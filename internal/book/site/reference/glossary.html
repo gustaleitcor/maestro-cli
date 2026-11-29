@@ -202,7 +202,7 @@ terminal.</p>
 <p>A line waits in three queues before it runs: its user's queue, its group's
 dispatcher queue as its user's head, and a machine's queue.</p>
 <div class="table-wrapper"><table><thead><tr><th>Status</th><th>The line is</th></tr></thead><tbody>
-<tr><td><code>queued</code></td><td>In its user's queue. The first of a user's queued lines is their head, which waits in the dispatcher queue for a machine.</td></tr>
+<tr><td><code>queued</code></td><td>In its user's queue. The first of a user's queued lines with a machine with room is their head.</td></tr>
 <tr><td><code>assigned</code></td><td>Given to a machine, and waiting for room on it while its image is copied there</td></tr>
 <tr><td><code>starting</code>, <code>running</code></td><td>In a container on the machine</td></tr>
 </tbody></table>
@@ -228,7 +228,7 @@ dispatcher queue as its user's head, and a machine's queue.</p>
 <h2 id="the-schedulers-words"><a class="header" href="#the-schedulers-words">The scheduler's words</a></h2>
 <div class="table-wrapper"><table><thead><tr><th>Word</th><th>Meaning</th></tr></thead><tbody>
 <tr><td>User queue</td><td>A user's queued lines, in the order the <code>user</code> policy gives them</td></tr>
-<tr><td>Head</td><td>The first line of a user's queue, the one their group's dispatcher queue holds for them</td></tr>
+<tr><td>Head</td><td>The first line of a user's queue with a machine with room for it, the one their group's dispatcher queue holds for them</td></tr>
 <tr><td>Dispatcher queue</td><td>The heads of a group's users. In the group's turn, the <code>dispatcher</code> policy gives one of them a machine.</td></tr>
 <tr><td>Machine queue</td><td>The lines assigned to a machine that wait for room on it, at most <code>depth</code> of them</td></tr>
 <tr><td>Policy</td><td>The rule that picks who leaves one of the three queues, such as <code>fifo</code> or <code>pq</code></td></tr>

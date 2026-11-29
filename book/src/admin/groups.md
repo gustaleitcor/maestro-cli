@@ -35,8 +35,7 @@ line a turn.
 describes a turn.
 
 `maestro queue` shows each user their group: how many of its lines are
-queued, how many of those are heads in its dispatcher queue, and how many
-are assigned.
+queued, how many of its users have one, and how many are assigned.
 
 Each line records the group its user was in when the line was assigned.
 [`maestro export`](../use/usage.md#maestro-export) writes it, so moving a

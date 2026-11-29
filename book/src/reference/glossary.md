@@ -27,7 +27,7 @@ dispatcher queue as its user's head, and a machine's queue.
 
 | Status | The line is |
 | --- | --- |
-| `queued` | In its user's queue. The first of a user's queued lines is their head, which waits in the dispatcher queue for a machine. |
+| `queued` | In its user's queue. The first of a user's queued lines with a machine with room is their head. |
 | `assigned` | Given to a machine, and waiting for room on it while its image is copied there |
 | `starting`, `running` | In a container on the machine |
 
@@ -58,7 +58,7 @@ It then ends in one of four ways.
 | Word | Meaning |
 | --- | --- |
 | User queue | A user's queued lines, in the order the `user` policy gives them |
-| Head | The first line of a user's queue, the one their group's dispatcher queue holds for them |
+| Head | The first line of a user's queue with a machine with room for it, the one their group's dispatcher queue holds for them |
 | Dispatcher queue | The heads of a group's users. In the group's turn, the `dispatcher` policy gives one of them a machine. |
 | Machine queue | The lines assigned to a machine that wait for room on it, at most `depth` of them |
 | Policy | The rule that picks who leaves one of the three queues, such as `fifo` or `pq` |
