@@ -204,18 +204,17 @@ policies only put lines in an order.</p>
 <tr><td><code>pq</code></td><td>The one with the highest <a href="#the-score">score</a>. Among equal scores, the oldest.</td></tr>
 </tbody></table>
 </div>
-<p>The <code>machine</code> policy can be any of those four, and it also has four that
+<p>The <code>machine</code> policy can be any of those four, and it also has three that
 look at the machine's free cores and memory.</p>
 <div class="table-wrapper"><table><thead><tr><th>Policy</th><th>Serves first, among the lines that fit now</th></tr></thead><tbody>
 <tr><td><code>fifo-skip</code></td><td>The oldest</td></tr>
 <tr><td><code>best-fit</code></td><td>The one that leaves the least free</td></tr>
-<tr><td><code>weighted-best-fit</code></td><td>As <code>best-fit</code>, with the time a line has waited counting in its favour by ω3. A line that fits badly still starts eventually.</td></tr>
 <tr><td><code>tetris</code></td><td>The one whose cores and memory are most like what the machine has free, so that less of either is stranded (Grandl et al., 2014)</td></tr>
 </tbody></table>
 </div>
 <p>On a machine, <code>fifo</code> and <code>lcfs</code> are strict. They start their first choice
 if it fits, and start nothing while it doesn't. <code>siro</code> and <code>pq</code> choose
-among the lines that fit now, as the four policies in the second table do.</p>
+among the lines that fit now, as the three policies in the second table do.</p>
 <h2 id="the-score"><a class="header" href="#the-score">The score</a></h2>
 <p><code>pq</code> gives every candidate line a score and serves the highest.</p>
 <blockquote>

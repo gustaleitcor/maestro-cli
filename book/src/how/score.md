@@ -29,19 +29,18 @@ policies only put lines in an order.
 | `siro` | One at random. The same `seed` gives the same choices. |
 | `pq` | The one with the highest [score](#the-score). Among equal scores, the oldest. |
 
-The `machine` policy can be any of those four, and it also has four that
+The `machine` policy can be any of those four, and it also has three that
 look at the machine's free cores and memory.
 
 | Policy | Serves first, among the lines that fit now |
 | --- | --- |
 | `fifo-skip` | The oldest |
 | `best-fit` | The one that leaves the least free |
-| `weighted-best-fit` | As `best-fit`, with the time a line has waited counting in its favour by ω3. A line that fits badly still starts eventually. |
 | `tetris` | The one whose cores and memory are most like what the machine has free, so that less of either is stranded (Grandl et al., 2014) |
 
 On a machine, `fifo` and `lcfs` are strict. They start their first choice
 if it fits, and start nothing while it doesn't. `siro` and `pq` choose
-among the lines that fit now, as the four policies in the second table do.
+among the lines that fit now, as the three policies in the second table do.
 
 ## The score
 
