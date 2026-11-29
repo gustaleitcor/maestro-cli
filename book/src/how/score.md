@@ -107,6 +107,11 @@ The `share` setting chooses how a user's share is measured.
 For `drf` and `asset`, the lines a user holds are those that
 are assigned, starting or running.
 
+`decay` and `window` add what those lines will use until the scheduler
+decides again, after `tick_seconds` (5 by default). A line given a machine
+therefore counts against its user at once. The share that `maestro queue`
+shows includes it.
+
 Suppose the machines of the lab in the example have 32 cores and 96 GB for
 lines in total, and the measure is `drf`. Ada's lines hold 12 cores and
 16 GB. That is

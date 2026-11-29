@@ -270,6 +270,10 @@ turn.</p>
 </div>
 <p>For <code>drf</code> and <code>asset</code>, the lines a user holds are those that
 are assigned, starting or running.</p>
+<p><code>decay</code> and <code>window</code> add what those lines will use until the scheduler
+decides again, after <code>tick_seconds</code> (5 by default). A line given a machine
+therefore counts against its user at once. The share that <code>maestro queue</code>
+shows includes it.</p>
 <p>Suppose the machines of the lab in the example have 32 cores and 96 GB for
 lines in total, and the measure is <code>drf</code>. Ada's lines hold 12 cores and
 16 GB. That is
